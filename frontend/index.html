@@ -29,39 +29,66 @@
         </nav>
     </header> -->
     <main role="main">
-      <!-- app goes here -->
-      <div class="register-page">
-        <h1>Sign Up</h1>
+      <div id="page-login" class="page hide">
+        <h1>Login</h1>
         <div class="input-group mb-3">
           <span class="input-group-text" id="basic-email">Email</span>
           <input
-            id="register-email"
             type="text"
             class="form-control"
-            placeholder="clement@gmail.com"
+            placeholder="hayden@gmail.com"
             aria-label="Email"
             aria-describedby="basic-email"
-          />
-        </div>
-        <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-name">Name</span>
-          <input
-            id="register-name"
-            type="text"
-            class="form-control"
-            placeholder="Clement"
-            aria-label="Name"
-            aria-describedby="basic-name"
+            id="login-email"
           />
         </div>
         <div class="input-group mb-3">
           <span class="input-group-text" id="basic-password1">Password</span>
           <input
-            id="register-password"
             type="password"
             class="form-control"
             aria-label="Password"
             aria-describedby="basic-password1"
+            id="login-password"
+          />
+        </div>
+        <button id="btn-login" type="button" class="btn btn-primary">
+          Submit
+        </button>
+        <a internal-link="register" href="#"><p>(Register instead)</p></a>
+      </div>
+      <div id="page-register" class="page hide">
+        <h1>Register</h1>
+        <div class="input-group mb-3">
+          <span class="input-group-text" id="basic-email">Email</span>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="hayden@gmail.com"
+            aria-label="Email"
+            aria-describedby="basic-email"
+            id="register-email"
+          />
+        </div>
+        <div class="input-group mb-3">
+          <span class="input-group-text" id="basic-name">Name</span>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Hayden"
+            aria-label="Name"
+            aria-describedby="basic-name"
+            id="register-name"
+          />
+        </div>
+        <div class="input-group mb-3">
+          <span class="input-group-text" id="basic-password1">Password</span>
+          <input
+            type="password"
+            class="form-control"
+            aria-label="Password"
+            aria-describedby="basic-password1"
+            id="register-password"
           />
         </div>
         <div class="input-group mb-3">
@@ -69,20 +96,23 @@
             >Confirm Password</span
           >
           <input
-            id="register-password-confirm"
             type="password"
             class="form-control"
             aria-label="Confirm Password"
             aria-describedby="basic-password2"
+            id="register-password-confirm"
           />
         </div>
-
         <button id="btn-register" type="button" class="btn btn-primary">
           Submit
         </button>
+        <a internal-link="login" href="#"><p>(Login instead)</p></a>
       </div>
-
-      <div class="feed-page"></div>
+      <div id="page-feed" class="page hide">
+        <button class="btn btn-primary" id="btn-logout">Logout</button>
+        <h1>Feed</h1>
+        <div id="feed-content"></div>
+      </div>
     </main>
     <!-- <footer>
         <p>&copy; lurkforwork.com</p>
