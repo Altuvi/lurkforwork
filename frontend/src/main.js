@@ -3,6 +3,13 @@ import { BACKEND_PORT } from "./config.js";
 import { fileToDataUrl } from "./helpers.js";
 
 let token = localStorage.getItem("lurkforwork_token");
+const loginError = new bootstrap.Modal(document.getElementById("loginError"));
+const passwordError = new bootstrap.Modal(
+  document.getElementById("passwordError")
+);
+const registerError = new bootstrap.Modal(
+  document.getElementById("registerError")
+);
 
 function apiCall(path, method, data) {
   return new Promise((resolve, reject) => {
@@ -18,7 +25,7 @@ function apiCall(path, method, data) {
         if (response.status === 200) {
           resolve(data);
         } else {
-          alert(data.error);
+          reject(data);
         }
       });
     });
@@ -34,17 +41,24 @@ document.getElementById("btn-register").addEventListener("click", () => {
   ).value;
 
   if (password !== passwordConfirm) {
-    alert("Passwords dont match");
+    // Show password error popup
+    passwordError.show();
+    return;
   }
 
   apiCall("auth/register", "POST", {
     email: email,
     name: name,
     password: password,
-  }).then((data) => {
-    localStorage.setItem("lurkforwork_token", data.token);
-    showPage("feed");
-  });
+  }).then(
+    (data) => {
+      localStorage.setItem("lurkforwork_token", data.token);
+      showPage("feed");
+    },
+    (data) => {
+      registerError.show();
+    }
+  );
 });
 
 document.getElementById("btn-login").addEventListener("click", () => {
@@ -54,10 +68,17 @@ document.getElementById("btn-login").addEventListener("click", () => {
   apiCall("auth/login", "POST", {
     email: email,
     password: password,
-  }).then((data) => {
-    localStorage.setItem("lurkforwork_token", data.token);
-    showPage("feed");
-  });
+  }).then(
+    (data) => {
+      localStorage.setItem("lurkforwork_token", data.token);
+      showPage("feed");
+    },
+    // Login failed, show popup
+    (data) => {
+      console.log(data.error);
+      loginError.show();
+    }
+  );
 });
 
 document.getElementById("btn-logout").addEventListener("click", () => {
