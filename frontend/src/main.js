@@ -3,13 +3,7 @@ import { BACKEND_PORT } from "./config.js";
 import { fileToDataUrl } from "./helpers.js";
 
 let token = localStorage.getItem("lurkforwork_token");
-const loginError = new bootstrap.Modal(document.getElementById("loginError"));
-const passwordError = new bootstrap.Modal(
-  document.getElementById("passwordError")
-);
-const registerError = new bootstrap.Modal(
-  document.getElementById("registerError")
-);
+const errorPopup = new bootstrap.Modal(document.getElementById("popupError"));
 
 function apiCall(path, method, data) {
   return new Promise((resolve, reject) => {
@@ -42,7 +36,9 @@ document.getElementById("btn-register").addEventListener("click", () => {
 
   if (password !== passwordConfirm) {
     // Show password error popup
-    passwordError.show();
+    document.getElementById("errorLabel").innerText = "Register Error";
+    document.querySelector(".modal-body").innerText = "Passwords do not match";
+    errorPopup.show();
     return;
   }
 
@@ -55,8 +51,11 @@ document.getElementById("btn-register").addEventListener("click", () => {
       localStorage.setItem("lurkforwork_token", data.token);
       showPage("feed");
     },
+    // Show register error popup
     (data) => {
-      registerError.show();
+      document.getElementById("errorLabel").innerText = "Register Error";
+      document.querySelector(".modal-body").innerText = data.error;
+      errorPopup.show();
     }
   );
 });
@@ -75,15 +74,16 @@ document.getElementById("btn-login").addEventListener("click", () => {
     },
     // Login failed, show popup
     (data) => {
-      console.log(data.error);
-      loginError.show();
+      document.getElementById("errorLabel").innerText = "Login Error";
+      document.querySelector(".modal-body").innerText = data.error;
+      errorPopup.show();
     }
   );
 });
 
 document.getElementById("btn-logout").addEventListener("click", () => {
   localStorage.removeItem("lurkforwork_token");
-  showPage("register");
+  showPage("login");
 });
 
 const showPage = (pageName) => {
