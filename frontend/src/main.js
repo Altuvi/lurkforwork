@@ -49,6 +49,7 @@ document.getElementById("btn-register").addEventListener("click", () => {
   }).then(
     (data) => {
       localStorage.setItem("lurkforwork_token", data.token);
+      token = localStorage.getItem("lurkforwork_token");
       showPage("feed");
     },
     // Show register error popup
@@ -70,6 +71,7 @@ document.getElementById("btn-login").addEventListener("click", () => {
   }).then(
     (data) => {
       localStorage.setItem("lurkforwork_token", data.token);
+      token = localStorage.getItem("lurkforwork_token");
       showPage("feed");
     },
     // Login failed, show popup
@@ -83,6 +85,7 @@ document.getElementById("btn-login").addEventListener("click", () => {
 
 document.getElementById("btn-logout").addEventListener("click", () => {
   localStorage.removeItem("lurkforwork_token");
+  token = "";
   showPage("login");
 });
 
@@ -98,14 +101,49 @@ const showPage = (pageName) => {
 };
 
 const loadFeed = () => {
+  console.log(token);
   apiCall("job/feed?start=0", "GET", {}).then((data) => {
-    let string = "";
-    for (const job of data) {
-      string += job.description;
-      string += " || ";
+    // data is array of job objects already sorterd in reverse order
+    console.log("Data:", data);
+
+    for (job of data) {
+      // get name of creatorId using GET request
+      let creatorID = job.creatorId;
+      apiCall(`user?userId=${creatorID}`, "GET", {}).then((data) => {
+        // Get name
+        // console.log(data.name);
+        let creatorName = data.name;
+      });
+
+      // format date of createdAt
+      jobDate = getJobDate(job.createdAt);
+
+      // Job content
     }
-    document.getElementById("feed-content").innerText = string;
+
+    // document.getElementById("feed-content").innerText = string;
   });
+};
+
+const getJobDate = (createdAt) => {
+  const jobDate = new Date(Date.parse(createdAt));
+  console.log(jobDate);
+
+  const now = new Date();
+  const diffMs = now - jobDate;
+
+  // Convert to hours
+  const hours = Math.floor(diffMs / (1000 * 60 * 60));
+
+  if (hours <= 24) {
+    // Convert to minutes
+    const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    return `${hours} hour${hours !== 1 ? "s" : ""} and ${minutes} minute${
+      minutes !== 1 ? "s" : ""
+    } ago`;
+  } else {
+    return jobDate.toLocaleDateString("en-AU");
+  }
 };
 
 for (const atag of document.querySelectorAll("a")) {
