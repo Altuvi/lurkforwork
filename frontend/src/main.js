@@ -86,6 +86,10 @@ document.getElementById("btn-login").addEventListener("click", () => {
 document.getElementById("btn-logout").addEventListener("click", () => {
   localStorage.removeItem("lurkforwork_token");
   token = "";
+
+  // Clear feed
+  clearFeed();
+
   showPage("login");
 });
 
@@ -100,25 +104,69 @@ const showPage = (pageName) => {
   }
 };
 
+const clearFeed = () => {
+  const feed = document.getElementById("feed-content");
+  while (feed.firstChild) {
+    feed.removeChild(feed.firstChild);
+  }
+};
+
 const loadFeed = () => {
   console.log(token);
-  apiCall("job/feed?start=0", "GET", {}).then((data) => {
-    // data is array of job objects already sorterd in reverse order
-    console.log("Data:", data);
 
-    for (job of data) {
+  apiCall("job/feed?start=0", "GET", {}).then((data) => {
+    console.log("Data:", data);
+    const jobList = document.getElementById("feed-content");
+    const jobItem = document.getElementById("job-item-template");
+
+    for (const job of data) {
       // get name of creatorId using GET request
-      let creatorID = job.creatorId;
-      apiCall(`user?userId=${creatorID}`, "GET", {}).then((data) => {
+      let creatorName = "";
+      apiCall(`user?userId=${job.creatorId}`, "GET", {}).then((data) => {
         // Get name
         // console.log(data.name);
-        let creatorName = data.name;
+        creatorName = data.name;
       });
 
       // format date of createdAt
-      jobDate = getJobDate(job.createdAt);
+      const postingDate = getJobDate(job.createdAt);
 
-      // Job content
+      // format starting date
+      const startingDate = new Date(Date.parse(job.start)).toLocaleDateString(
+        "en-AU"
+      );
+
+      // format like and comments
+      const numLikes = job.likes.length;
+      const likesOutput = `${numLikes} Like${numLikes !== 1 ? "s" : ""}`;
+      const numComments = job.comments.length;
+      const commentsOutput = `${numComments} Comment${
+        numComments !== 1 ? "s" : ""
+      }`;
+
+      // Create job item
+      const newJobItem = jobItem.cloneNode(true);
+
+      // Update job item content
+      newJobItem.querySelector("#job-title").innerText = job.title;
+      newJobItem.querySelector("#job-posting-date").innerText = postingDate;
+      newJobItem.querySelector("#job-creator").innerText = creatorName;
+      newJobItem.querySelector("#job-start-date").innerText = startingDate;
+      newJobItem.querySelector("#job-description").innerText = job.description;
+      newJobItem.querySelector("#job-likes").innerText = likesOutput;
+      newJobItem.querySelector("#job-comments").innerText = commentsOutput;
+
+      const jobImage = newJobItem.querySelector("#job-image");
+      jobImage.setAttribute("src", job.image);
+      jobImage.setAttribute("alt", `${creatorName} logo`);
+
+      // Remove id attribute to prevent duplicates
+      newJobItem.removeAttribute("id");
+
+      // Make new job item visible
+      newJobItem.style.display = "block";
+
+      jobList.appendChild(newJobItem);
     }
 
     // document.getElementById("feed-content").innerText = string;
@@ -127,7 +175,7 @@ const loadFeed = () => {
 
 const getJobDate = (createdAt) => {
   const jobDate = new Date(Date.parse(createdAt));
-  console.log(jobDate);
+  // console.log(jobDate);
 
   const now = new Date();
   const diffMs = now - jobDate;
@@ -135,7 +183,7 @@ const getJobDate = (createdAt) => {
   // Convert to hours
   const hours = Math.floor(diffMs / (1000 * 60 * 60));
 
-  if (hours <= 24) {
+  if (hours < 24) {
     // Convert to minutes
     const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
     return `${hours} hour${hours !== 1 ? "s" : ""} and ${minutes} minute${

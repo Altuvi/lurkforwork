@@ -14,3 +14,7 @@ main {
 .hide {
   display: none;
 }
+
+#job-item-template {
+  display: none;
+}

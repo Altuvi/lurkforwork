@@ -145,23 +145,29 @@
       <div id="page-feed" class="page hide">
         <button class="btn btn-primary" id="btn-logout">Logout</button>
         <h1>Feed</h1>
-        <div id="feed-content">
-          <ol class="list-group">
-            <li
-              class="list-group-item d-flex justify-content-between align-items-start"
-            >
-              <div class="ms-2 me-auto">
-                <div class="fw-bold">Job Title</div>
-                Content for list item
-              </div>
-              <span class="badge text-bg-primary rounded-pill"
-                >Job Posting Date</span
-              >
-            </li>
-          </ol>
-        </div>
+        <div id="feed-content" class="list-group"></div>
       </div>
     </main>
+
+    <!-- job-item-template -->
+    <a
+      id="job-item-template"
+      href="#"
+      class="list-group-item list-group-item-action hide"
+    >
+      <div class="d-flex w-100 justify-content-between">
+        <h5 id="job-title">Job Title</h5>
+        <small id="job-posting-date">Posting Date</small>
+      </div>
+      <p id="job-creator" class="mb-1">Job Creator</p>
+      <p id="job-start-date" class="mb-1">Job Start Date</p>
+      <small id="job-description" class="mb-1">Job Desciption</small>
+      <div class="d-flex w-100 justify-content-start column-gap-5">
+        <small id="job-likes" class="mb-1 mt-1">Likes</small>
+        <small id="job-comments" class="mb-1 mt-1">Comments</small>
+      </div>
+      <img id="job-image" src="" alt="" />
+    </a>
     <!-- <footer>
         <p>&copy; lurkforwork.com</p>
     </footer> -->
