@@ -3,6 +3,8 @@ import { BACKEND_PORT } from "./config.js";
 import { fileToDataUrl } from "./helpers.js";
 
 let token = localStorage.getItem("lurkforwork_token");
+let currentPage = 1;
+let jobIndex = 0;
 const errorPopup = new bootstrap.Modal(document.getElementById("popupError"));
 
 function apiCall(path, method, data) {
@@ -93,6 +95,51 @@ document.getElementById("btn-logout").addEventListener("click", () => {
   showPage("login");
 });
 
+document.getElementById("job-likes-link").addEventListener("click", () => {
+  getLikes();
+});
+
+const getLikes = () => {};
+
+document.getElementById("pagination").addEventListener("click", (e) => {
+  e.preventDefault();
+
+  let target = e.target;
+
+  if (target.classList.contains("page-link")) {
+    let pageNum = target.innerText;
+
+    if (pageNum === "Previous") {
+      changePage(currentPage - 1);
+    } else if (pageNum === "Next") {
+      changePage(currentPage + 1);
+    } else {
+      changePage(parseInt(pageNum));
+    }
+  }
+});
+
+const changePage = (pageNum) => {
+  clearFeed();
+  currentPage = pageNum;
+  jobIndex = (currentPage - 1) * 5;
+
+  loadFeed(jobIndex.toString());
+  // Update active class
+  document
+    .querySelectorAll(".page-item")
+    .forEach((item) => item.classList.remove("active"));
+  document.querySelectorAll(".page-item")[pageNum].classList.add("active");
+
+  // Enable/Disable "Previous" and "Next"
+  document
+    .getElementById("page-prev")
+    .classList.toggle("disabled", currentPage === 1);
+  // document
+  //   .getElementById("page-next")
+  //   .classList.toggle("disabled", currentPage === totalPages);
+};
+
 const showPage = (pageName) => {
   const pages = document.querySelectorAll(".page");
   for (const page of pages) {
@@ -100,7 +147,7 @@ const showPage = (pageName) => {
   }
   document.getElementById(`page-${pageName}`).classList.remove("hide");
   if (pageName === "feed") {
-    loadFeed();
+    loadFeed("1");
   }
 };
 
@@ -111,10 +158,11 @@ const clearFeed = () => {
   }
 };
 
-const loadFeed = () => {
+const loadFeed = (jobIndex) => {
   console.log(token);
+  currentPage = Math.floor(parseInt(jobIndex) / 5) + 1;
 
-  apiCall("job/feed?start=0", "GET", {}).then((data) => {
+  apiCall(`job/feed?start=${jobIndex}`, "GET", {}).then((data) => {
     console.log("Data:", data);
     const jobList = document.getElementById("feed-content");
     const jobItem = document.getElementById("job-item-template");
@@ -137,12 +185,36 @@ const loadFeed = () => {
       );
 
       // format like and comments
+
+      const userLikes = [];
+      const userComments = [];
       const numLikes = job.likes.length;
-      const likesOutput = `${numLikes} Like${numLikes !== 1 ? "s" : ""}`;
+      if (numLikes !== 0) {
+        for (const like of job.likes) {
+          // console.log(like["userName"]);
+          userLikes.push(like["userName"]);
+        }
+      }
+      const likesOutput = `${numLikes} Like${numLikes !== 1 ? "s" : ""}${
+        numLikes !== 0 ? " - " : ""
+      }${userLikes.join(", ")}`;
       const numComments = job.comments.length;
-      const commentsOutput = `${numComments} Comment${
+      if (numComments !== 0) {
+        for (const c of job.comments) {
+          userComments.push([c["userName"], c["comment"]]);
+        }
+      }
+      const numCommentsOutput = `${numComments} Comment${
         numComments !== 1 ? "s" : ""
       }`;
+
+      let commentsOutput = "";
+      userComments.forEach((c, i) => {
+        commentsOutput += `${c[0]}\n${c[1]}${
+          i !== userComments.length - 1 ? "\n" : ""
+        }`;
+      });
+      // const commentsOutput = `${userComments.join("\n")}`;
 
       // Create job item
       const newJobItem = jobItem.cloneNode(true);
@@ -154,6 +226,8 @@ const loadFeed = () => {
       newJobItem.querySelector("#job-start-date").innerText = startingDate;
       newJobItem.querySelector("#job-description").innerText = job.description;
       newJobItem.querySelector("#job-likes").innerText = likesOutput;
+      newJobItem.querySelector("#job-num-comments").innerText =
+        numCommentsOutput;
       newJobItem.querySelector("#job-comments").innerText = commentsOutput;
 
       const jobImage = newJobItem.querySelector("#job-image");
