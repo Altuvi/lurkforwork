@@ -212,9 +212,17 @@ const loadFeed = (jobIndex) => {
           userLikes.push(like["userName"]);
         }
       }
-      const likesOutput = `${numLikes} Like${numLikes !== 1 ? "s" : ""}${
-        numLikes !== 0 ? " - " : ""
-      }${userLikes.join(", ")}`;
+      let likesOutput = "";
+      userLikes.forEach((user, index) => {
+        if (index === userLikes.length - 2) {
+          likesOutput += `${user}, and `;
+        } else if (index === userLikes.length - 1) {
+          likesOutput += user;
+        } else {
+          likesOutput += `${user}, `;
+        }
+      });
+      const numLikesOutput = `${numLikes} Like${numLikes !== 1 ? "s" : ""}`;
       const numComments = job.comments.length;
       if (numComments !== 0) {
         for (const c of job.comments) {
@@ -243,9 +251,10 @@ const loadFeed = (jobIndex) => {
       newJobItem.querySelector("#job-creator").innerText = creatorName;
       newJobItem.querySelector("#job-start-date").innerText = startingDate;
       newJobItem.querySelector("#job-description").innerText = job.description;
-      newJobItem.querySelector("#job-likes").innerText = likesOutput;
+      newJobItem.querySelector("#job-num-likes").innerText = numLikesOutput;
       newJobItem.querySelector("#job-num-comments").innerText =
         numCommentsOutput;
+      newJobItem.querySelector("#job-likes").innerText = likesOutput;
       newJobItem.querySelector("#job-comments").innerText = commentsOutput;
 
       const jobImage = newJobItem.querySelector("#job-image");

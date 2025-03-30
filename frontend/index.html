@@ -173,24 +173,30 @@
       <p id="job-id" class="d-none">Job ID</p>
       <div class="d-flex w-100 justify-content-between">
         <h5 id="job-title">Job Title</h5>
-        <small id="job-posting-date">Posting Date</small>
+        <img id="job-image" class="img-thumbnail" src="" alt="" />
+        <span><b>Posting Date:</b> <span id="job-posting-date"></span></span>
       </div>
       <p id="job-creator" class="mb-1">Job Creator</p>
-      <p id="job-start-date" class="mb-1">Job Start Date</p>
+      <span class="fw-bold">Start Date: </span>
+      <p id="job-start-date" class="mb-1 d-inline">Job Start Date</p>
+      <p class="fw-bold mb-1">Job Description:</p>
       <small id="job-description" class="d-block mb-1">Job Desciption</small>
       <button id="btn-like" type="button" class="btn btn-primary">
         <i class="bi bi-hand-thumbs-up"></i>Like
       </button>
       <div class="d-flex w-100 justify-content-start column-gap-5">
         <a id="job-likes-link" href="#" class="mb-1 mt-1"
-          ><small id="job-likes">Likes</small></a
+          ><small id="job-num-likes">Likes</small></a
         >
         <a id="job-comments-link" href="#" class="mb-1 mt-1"
           ><small id="job-num-comments">Comments</small></a
         >
       </div>
+      <small class="fw-bold">Liked by: </small>
+      <small id="job-likes">Likes</small>
+      <br />
+      <small class="fw-bold">Comments:</small>
       <small id="job-comments" class="d-block">Comment</small>
-      <img id="job-image" src="" alt="" />
     </div>
     <!-- <footer>
         <p>&copy; lurkforwork.com</p>
