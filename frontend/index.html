@@ -146,11 +146,26 @@
         <button class="btn btn-primary" id="btn-logout">Logout</button>
         <h1>Feed</h1>
         <div id="feed-content" class="list-group"></div>
+        <nav aria-label="Page navigation">
+          <ul id="pagination" class="pagination justify-content-end">
+            <li id="page-prev" class="page-item disabled">
+              <a class="page-link">Previous</a>
+            </li>
+            <li class="page-item active">
+              <a class="page-link" href="#">1</a>
+            </li>
+            <li class="page-item"><a class="page-link" href="#">2</a></li>
+            <li class="page-item"><a class="page-link" href="#">3</a></li>
+            <li id="page-next" class="page-item">
+              <a class="page-link" href="#">Next</a>
+            </li>
+          </ul>
+        </nav>
       </div>
     </main>
 
     <!-- job-item-template -->
-    <a
+    <div
       id="job-item-template"
       href="#"
       class="list-group-item list-group-item-action hide"
@@ -163,11 +178,16 @@
       <p id="job-start-date" class="mb-1">Job Start Date</p>
       <small id="job-description" class="mb-1">Job Desciption</small>
       <div class="d-flex w-100 justify-content-start column-gap-5">
-        <small id="job-likes" class="mb-1 mt-1">Likes</small>
-        <small id="job-comments" class="mb-1 mt-1">Comments</small>
+        <a id="job-likes-link" href="#" class="mb-1 mt-1"
+          ><small id="job-likes">Likes</small></a
+        >
+        <a id="job-comments-link" href="#" class="mb-1 mt-1"
+          ><small id="job-num-comments">Comments</small></a
+        >
       </div>
+      <small id="job-comments" class="d-block">Comment</small>
       <img id="job-image" src="" alt="" />
-    </a>
+    </div>
     <!-- <footer>
         <p>&copy; lurkforwork.com</p>
     </footer> -->
