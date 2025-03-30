@@ -53,6 +53,7 @@ document.getElementById("btn-register").addEventListener("click", () => {
       localStorage.setItem("lurkforwork_token", data.token);
       token = localStorage.getItem("lurkforwork_token");
       showPage("feed");
+      console.log(data.userId);
     },
     // Show register error popup
     (data) => {
@@ -75,6 +76,7 @@ document.getElementById("btn-login").addEventListener("click", () => {
       localStorage.setItem("lurkforwork_token", data.token);
       token = localStorage.getItem("lurkforwork_token");
       showPage("feed");
+      console.log(data.userId);
     },
     // Login failed, show popup
     (data) => {
@@ -88,15 +90,30 @@ document.getElementById("btn-login").addEventListener("click", () => {
 document.getElementById("btn-logout").addEventListener("click", () => {
   localStorage.removeItem("lurkforwork_token");
   token = "";
-
-  // Clear feed
-  clearFeed();
-
   showPage("login");
 });
 
-document.getElementById("job-likes-link").addEventListener("click", () => {
-  getLikes();
+document.getElementById("feed-content").addEventListener("click", (e) => {
+  if (e.target.matches("#btn-like")) {
+    e.preventDefault();
+    let target = e.target;
+    const jobElement = target.closest("div");
+    const jobId = parseInt(jobElement.querySelector("#job-id").innerText);
+    // console.log(jobId);
+
+    // trigger a api request (PUT /job/like)
+    apiCall("job/like", "PUT", {
+      id: jobId,
+      turnon: true,
+    }).then(
+      (data) => {
+        console.log("Like added");
+      },
+      (data) => {
+        console.log(data.error);
+      }
+    );
+  }
 });
 
 const getLikes = () => {};
@@ -120,7 +137,6 @@ document.getElementById("pagination").addEventListener("click", (e) => {
 });
 
 const changePage = (pageNum) => {
-  clearFeed();
   currentPage = pageNum;
   jobIndex = (currentPage - 1) * 5;
 
@@ -147,7 +163,7 @@ const showPage = (pageName) => {
   }
   document.getElementById(`page-${pageName}`).classList.remove("hide");
   if (pageName === "feed") {
-    loadFeed("1");
+    loadFeed("0");
   }
 };
 
@@ -160,6 +176,7 @@ const clearFeed = () => {
 
 const loadFeed = (jobIndex) => {
   console.log(token);
+  clearFeed();
   currentPage = Math.floor(parseInt(jobIndex) / 5) + 1;
 
   apiCall(`job/feed?start=${jobIndex}`, "GET", {}).then((data) => {
@@ -220,6 +237,7 @@ const loadFeed = (jobIndex) => {
       const newJobItem = jobItem.cloneNode(true);
 
       // Update job item content
+      newJobItem.querySelector("#job-id").innerText = job.id;
       newJobItem.querySelector("#job-title").innerText = job.title;
       newJobItem.querySelector("#job-posting-date").innerText = postingDate;
       newJobItem.querySelector("#job-creator").innerText = creatorName;
