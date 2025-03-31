@@ -169,6 +169,71 @@ const clearFeed = () => {
   }
 };
 
+const formatLikes = (likes, newJobItem) => {
+  // Convert usernames into anchor tags
+  // console.log(jobId);
+  let container = newJobItem.querySelector("#job-user-likes");
+
+  // Join the usernames with commas and "and"
+  if (likes.length === 0) {
+    container.innerText = "No likes yet";
+  }
+
+  let strongText = document.createElement("strong");
+  strongText.innerText = "Liked by: ";
+  container.appendChild(strongText);
+
+  likes.forEach((likeObject, index) => {
+    const link = document.createElement("a");
+    link.innerText = likeObject.userName;
+    link.setAttribute("href", "#");
+    link.setAttribute("user-id", likeObject.userId);
+    link.classList.add("user-link");
+
+    container.appendChild(link);
+
+    if (index < likes.length - 2) {
+      container.append(document.createTextNode(", "));
+    } else if (index === likes.length - 2) {
+      container.append(document.createTextNode(", and "));
+    }
+  });
+};
+
+const formatComments = (comments, newJobItem) => {
+  let commentContainer = newJobItem.querySelector("#job-user-comments");
+  comments.forEach((commentObject, index) => {
+    let commentDiv = document.createElement("div");
+    let commentUser = document.createElement("a");
+    commentUser.innerText = commentObject.userName;
+    commentUser.setAttribute("href", "#");
+    commentUser.setAttribute("user-id", commentObject.userId);
+    commentUser.classList.add("user-link");
+    let comment = document.createElement("p");
+    comment.innerText = commentObject.comment;
+    commentDiv.appendChild(commentUser);
+    commentDiv.appendChild(comment);
+    commentContainer.appendChild(commentDiv);
+  });
+};
+
+const pageButtonRender = (currjobIndex) => {
+  currjobIndex = parseInt(currjobIndex);
+  if (currjobIndex === 0) {
+    document.getElementById("page-prev").classList.add("disabled");
+  } else {
+    document.getElementById("page-prev").classList.remove("disabled");
+  }
+  let nextPageJobIndex = currjobIndex + 5;
+  apiCall(`job/feed?start=${nextPageJobIndex}`, "GET", {}).then((data) => {
+    if (data.length === 0) {
+      document.getElementById("page-next").classList.add("disabled");
+    } else {
+      document.getElementById("page-next").classList.remove("disabled");
+    }
+  });
+};
+
 const loadFeed = (currjobIndex) => {
   clearFeed();
 
