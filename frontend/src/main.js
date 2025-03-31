@@ -6,7 +6,20 @@ let token = localStorage.getItem("lurkforwork_token");
 let currentPage = 1;
 let jobIndex = 0;
 const errorPopup = new bootstrap.Modal(document.getElementById("popupError"));
+window.addEventListener("hashchange", handleRouteChange);
 
+function handleRouteChange() {
+  const route = window.location.hash.substring(1);
+  // switch (route) {
+  //   case "login":
+  //     renderLogin();
+  //   case "feed":
+  //     loadFeed();
+  //   case "profile":
+  //     loadProfile();
+  // }
+  console.log(route);
+}
 function apiCall(path, method, data) {
   return new Promise((resolve, reject) => {
     fetch(`http://localhost:5005/${path}`, {
@@ -133,23 +146,6 @@ document.getElementById("pagination").addEventListener("click", (e) => {
   }
 });
 
-document.querySelectorAll(".user-link").forEach((link) => {
-  console.log(link);
-  link.addEventListener("click", (e) => {
-    e.preventDefault();
-    let userId = link.getAttribute("user-id");
-    // const userName = link.getAttribute("user-name");
-    console.log(userId);
-    // apiCall(`user?userName=${userName}`, "GET", {}).then((data) => {
-    //   console.log(data);
-    //   document.getElementById("profile-name").innerText = data.name;
-    //   document.getElementById("profile-email").innerText = data.email;
-    //   document.getElementById("profile-bio").innerText = data.bio;
-    //   showPage("profile");
-    // });
-  });
-});
-
 const showPage = (pageName) => {
   const pages = document.querySelectorAll(".page");
   for (const page of pages) {
@@ -160,6 +156,14 @@ const showPage = (pageName) => {
     jobIndex = 0;
     loadFeed(jobIndex);
   }
+};
+
+const showUserProfile = (pageName, userId) => {
+  const pages = document.querySelectorAll(".page");
+  for (const page of pages) {
+    page.classList.add("hide");
+  }
+  document.getElementById(`page-${pageName}`).classList.remove("hide");
 };
 
 const clearFeed = () => {
@@ -234,6 +238,15 @@ const pageButtonRender = (currjobIndex) => {
   });
 };
 
+const addUserLinkEventListeners = () => {
+  document.querySelectorAll(".user-link").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      // e.preventDefault();
+      let userId = link.getAttribute("user-id");
+    });
+  });
+};
+
 const loadFeed = (currjobIndex) => {
   clearFeed();
 
@@ -303,6 +316,7 @@ const loadFeed = (currjobIndex) => {
         newJobItem.style.display = "block";
 
         jobList.appendChild(newJobItem);
+        addUserLinkEventListeners();
       });
     }
 
