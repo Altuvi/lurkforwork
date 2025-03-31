@@ -18,6 +18,10 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"
+    />
   </head>
   <body>
     <!-- This is an example app structure, you can modify this as much as you choose -->
@@ -148,14 +152,10 @@
         <div id="feed-content" class="list-group"></div>
         <nav aria-label="Page navigation">
           <ul id="pagination" class="pagination justify-content-end">
-            <li id="page-prev" class="page-item disabled">
+            <li id="page-prev" class="page-item">
               <a class="page-link">Previous</a>
             </li>
-            <li class="page-item active">
-              <a class="page-link" href="#">1</a>
-            </li>
-            <li class="page-item"><a class="page-link" href="#">2</a></li>
-            <li class="page-item"><a class="page-link" href="#">3</a></li>
+
             <li id="page-next" class="page-item">
               <a class="page-link" href="#">Next</a>
             </li>
@@ -176,28 +176,27 @@
         <img id="job-image" class="img-thumbnail" src="" alt="" />
         <span><b>Posting Date:</b> <span id="job-posting-date"></span></span>
       </div>
-      <p id="job-creator" class="mb-1">Job Creator</p>
+
+      <span class="fw-bold">Created By: </span>
+      <a id="job-creator" class="d-inline mb-1 user-link" href="#"></a>
+      <br />
       <span class="fw-bold">Start Date: </span>
       <p id="job-start-date" class="mb-1 d-inline">Job Start Date</p>
       <p class="fw-bold mb-1">Job Description:</p>
       <small id="job-description" class="d-block mb-1">Job Desciption</small>
       <button id="btn-like" type="button" class="btn btn-primary">
-        <i class="bi bi-hand-thumbs-up"></i>Like
+        <i class="bi bi-hand-thumbs-up"></i> Like
       </button>
       <div class="d-flex w-100 justify-content-start column-gap-5">
-        <a id="job-likes-link" href="#" class="mb-1 mt-1"
-          ><small id="job-num-likes">Likes</small></a
-        >
-        <a id="job-comments-link" href="#" class="mb-1 mt-1"
-          ><small id="job-num-comments">Comments</small></a
-        >
+        <small id="job-num-likes">Likes</small>
+        <small id="job-num-comments">Comments</small>
       </div>
-      <small class="fw-bold">Liked by: </small>
-      <small id="job-likes">Likes</small>
+      <p id="job-user-likes" class="fw-bold d-inline"></p>
       <br />
-      <small class="fw-bold">Comments:</small>
-      <small id="job-comments" class="d-block">Comment</small>
+      <p class="fw-bold d-inline">Comments:</p>
+      <div id="job-user-comments"></div>
     </div>
+
     <!-- <footer>
         <p>&copy; lurkforwork.com</p>
     </footer> -->

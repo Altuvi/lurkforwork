@@ -53,7 +53,6 @@ document.getElementById("btn-register").addEventListener("click", () => {
       localStorage.setItem("lurkforwork_token", data.token);
       token = localStorage.getItem("lurkforwork_token");
       showPage("feed");
-      console.log(data.userId);
     },
     // Show register error popup
     (data) => {
@@ -76,7 +75,6 @@ document.getElementById("btn-login").addEventListener("click", () => {
       localStorage.setItem("lurkforwork_token", data.token);
       token = localStorage.getItem("lurkforwork_token");
       showPage("feed");
-      console.log(data.userId);
     },
     // Login failed, show popup
     (data) => {
@@ -93,6 +91,7 @@ document.getElementById("btn-logout").addEventListener("click", () => {
   showPage("login");
 });
 
+// Like button
 document.getElementById("feed-content").addEventListener("click", (e) => {
   if (e.target.matches("#btn-like")) {
     e.preventDefault();
@@ -116,8 +115,6 @@ document.getElementById("feed-content").addEventListener("click", (e) => {
   }
 });
 
-const getLikes = () => {};
-
 document.getElementById("pagination").addEventListener("click", (e) => {
   e.preventDefault();
 
@@ -125,36 +122,33 @@ document.getElementById("pagination").addEventListener("click", (e) => {
 
   if (target.classList.contains("page-link")) {
     let pageNum = target.innerText;
-
+    console.log(jobIndex);
     if (pageNum === "Previous") {
-      changePage(currentPage - 1);
+      jobIndex -= 5;
+      loadFeed(jobIndex);
     } else if (pageNum === "Next") {
-      changePage(currentPage + 1);
-    } else {
-      changePage(parseInt(pageNum));
+      jobIndex += 5;
+      loadFeed(jobIndex);
     }
   }
 });
 
-const changePage = (pageNum) => {
-  currentPage = pageNum;
-  jobIndex = (currentPage - 1) * 5;
-
-  loadFeed(jobIndex.toString());
-  // Update active class
-  document
-    .querySelectorAll(".page-item")
-    .forEach((item) => item.classList.remove("active"));
-  document.querySelectorAll(".page-item")[pageNum].classList.add("active");
-
-  // Enable/Disable "Previous" and "Next"
-  document
-    .getElementById("page-prev")
-    .classList.toggle("disabled", currentPage === 1);
-  // document
-  //   .getElementById("page-next")
-  //   .classList.toggle("disabled", currentPage === totalPages);
-};
+document.querySelectorAll(".user-link").forEach((link) => {
+  console.log(link);
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    let userId = link.getAttribute("user-id");
+    // const userName = link.getAttribute("user-name");
+    console.log(userId);
+    // apiCall(`user?userName=${userName}`, "GET", {}).then((data) => {
+    //   console.log(data);
+    //   document.getElementById("profile-name").innerText = data.name;
+    //   document.getElementById("profile-email").innerText = data.email;
+    //   document.getElementById("profile-bio").innerText = data.bio;
+    //   showPage("profile");
+    // });
+  });
+});
 
 const showPage = (pageName) => {
   const pages = document.querySelectorAll(".page");
@@ -163,7 +157,8 @@ const showPage = (pageName) => {
   }
   document.getElementById(`page-${pageName}`).classList.remove("hide");
   if (pageName === "feed") {
-    loadFeed("0");
+    jobIndex = 0;
+    loadFeed(jobIndex);
   }
 };
 
@@ -174,100 +169,76 @@ const clearFeed = () => {
   }
 };
 
-const loadFeed = (jobIndex) => {
-  console.log(token);
+const loadFeed = (currjobIndex) => {
   clearFeed();
-  currentPage = Math.floor(parseInt(jobIndex) / 5) + 1;
 
-  apiCall(`job/feed?start=${jobIndex}`, "GET", {}).then((data) => {
-    console.log("Data:", data);
+  apiCall(`job/feed?start=${currjobIndex}`, "GET", {}).then((data) => {
+    console.log("jobdata", data);
+    pageButtonRender(currjobIndex);
     const jobList = document.getElementById("feed-content");
     const jobItem = document.getElementById("job-item-template");
 
     for (const job of data) {
+      // Create job item
+      let newJobItem = jobItem.cloneNode(true);
+
       // get name of creatorId using GET request
       let creatorName = "";
       apiCall(`user?userId=${job.creatorId}`, "GET", {}).then((data) => {
         // Get name
-        // console.log(data.name);
         creatorName = data.name;
+
+        // format date of createdAt
+        const postingDate = getJobDate(job.createdAt);
+
+        // format starting date
+        const startingDate = new Date(Date.parse(job.start)).toLocaleDateString(
+          "en-AU"
+        );
+
+        // format like and comments
+
+        const numLikes = job.likes.length;
+
+        formatLikes(job.likes, newJobItem);
+
+        const numLikesOutput = `${numLikes} Like${numLikes !== 1 ? "s" : ""}`;
+        const numComments = job.comments.length;
+
+        formatComments(job.comments, newJobItem);
+
+        // const commentsOutput = `${userComments.join("\n")}`;
+
+        // Update job item content
+        newJobItem.querySelector("#job-id").innerText = job.id;
+        newJobItem.querySelector("#job-title").innerText = job.title;
+        newJobItem.querySelector("#job-posting-date").innerText = postingDate;
+        newJobItem.querySelector("#job-creator").innerText = creatorName;
+        newJobItem
+          .querySelector("#job-creator")
+          .setAttribute("user-id", job.creatorId);
+        newJobItem.querySelector("#job-start-date").innerText = startingDate;
+        newJobItem.querySelector("#job-description").innerText =
+          job.description;
+        newJobItem.querySelector("#job-num-likes").innerText = numLikesOutput;
+        newJobItem.querySelector("#job-num-comments").innerText =
+          numComments.toString();
+
+        // newJobItem.setAttribute("id", job.id);
+        newJobItem.id = job.id;
+
+        const jobImage = newJobItem.querySelector("#job-image");
+        jobImage.setAttribute("src", job.image);
+        jobImage.setAttribute("alt", `${creatorName} logo`);
+
+        // Remove id attribute to prevent duplicates
+        // newJobItem.removeAttribute("id");
+
+        // Make new job item visible
+        newJobItem.style.display = "block";
+
+        jobList.appendChild(newJobItem);
       });
-
-      // format date of createdAt
-      const postingDate = getJobDate(job.createdAt);
-
-      // format starting date
-      const startingDate = new Date(Date.parse(job.start)).toLocaleDateString(
-        "en-AU"
-      );
-
-      // format like and comments
-
-      const userLikes = [];
-      const userComments = [];
-      const numLikes = job.likes.length;
-      if (numLikes !== 0) {
-        for (const like of job.likes) {
-          // console.log(like["userName"]);
-          userLikes.push(like["userName"]);
-        }
-      }
-      let likesOutput = "";
-      userLikes.forEach((user, index) => {
-        if (index === userLikes.length - 2) {
-          likesOutput += `${user}, and `;
-        } else if (index === userLikes.length - 1) {
-          likesOutput += user;
-        } else {
-          likesOutput += `${user}, `;
-        }
-      });
-      const numLikesOutput = `${numLikes} Like${numLikes !== 1 ? "s" : ""}`;
-      const numComments = job.comments.length;
-      if (numComments !== 0) {
-        for (const c of job.comments) {
-          userComments.push([c["userName"], c["comment"]]);
-        }
-      }
-      const numCommentsOutput = `${numComments} Comment${
-        numComments !== 1 ? "s" : ""
-      }`;
-
-      let commentsOutput = "";
-      userComments.forEach((c, i) => {
-        commentsOutput += `${c[0]}\n${c[1]}${
-          i !== userComments.length - 1 ? "\n" : ""
-        }`;
-      });
-      // const commentsOutput = `${userComments.join("\n")}`;
-
-      // Create job item
-      const newJobItem = jobItem.cloneNode(true);
-
-      // Update job item content
-      newJobItem.querySelector("#job-id").innerText = job.id;
-      newJobItem.querySelector("#job-title").innerText = job.title;
-      newJobItem.querySelector("#job-posting-date").innerText = postingDate;
-      newJobItem.querySelector("#job-creator").innerText = creatorName;
-      newJobItem.querySelector("#job-start-date").innerText = startingDate;
-      newJobItem.querySelector("#job-description").innerText = job.description;
-      newJobItem.querySelector("#job-num-likes").innerText = numLikesOutput;
-      newJobItem.querySelector("#job-num-comments").innerText =
-        numCommentsOutput;
-      newJobItem.querySelector("#job-likes").innerText = likesOutput;
-      newJobItem.querySelector("#job-comments").innerText = commentsOutput;
-
-      const jobImage = newJobItem.querySelector("#job-image");
-      jobImage.setAttribute("src", job.image);
-      jobImage.setAttribute("alt", `${creatorName} logo`);
-
-      // Remove id attribute to prevent duplicates
-      newJobItem.removeAttribute("id");
-
-      // Make new job item visible
-      newJobItem.style.display = "block";
-
-      jobList.appendChild(newJobItem);
     }
 
     // document.getElementById("feed-content").innerText = string;
@@ -276,7 +247,6 @@ const loadFeed = (jobIndex) => {
 
 const getJobDate = (createdAt) => {
   const jobDate = new Date(Date.parse(createdAt));
-  // console.log(jobDate);
 
   const now = new Date();
   const diffMs = now - jobDate;
