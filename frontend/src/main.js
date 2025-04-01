@@ -141,14 +141,70 @@ const profileEventListeners = () => {
       console.log(userId);
       apiCall(`user?userId=${userId}`, "GET", {}).then((data) => {
         console.log(data);
-        // document.getElementById("profile-name").innerText = data.name;
-        // document.getElementById("profile-email").innerText = data.email;
-        // document.getElementById("profile-bio").innerText = data.bio;
-        // showPage("profile");
+        const userBio = document.getElementById("user-bio");
+
+        userBio.querySelector("#profile-user-name").innerText = data.name;
+
+        const userEmail = userBio.querySelector("#profile-user-email");
+        let emailLabel = document.createElement("strong");
+        emailLabel.innerText = "Email: ";
+        userEmail.appendChild(emailLabel);
+        userEmail.appendChild(document.createTextNode(data.email));
+
+        if (data.image) {
+          userBio.querySelector("#profile-user-image").src = data.image;
+        }
+
+        formatFollowers(
+          userBio.querySelector("#profile-user-followers"),
+          data.usersWhoWatchMeUserIds
+        );
+
+        showPage("profile");
       });
     });
   });
 };
+
+const formatFollowers = (followersNode, followingUsersArray) => {
+  if (followingUsersArray.length === 0) {
+    followersNode.innerText = "0 followers";
+    followersNode.classList.add("fw-bold");
+  } else {
+    const followersLabel = document.createElement("strong");
+    followersLabel.innerText = `${followingUsersArray.length} follower${
+      followingUsersArray.length !== 1 ? "s" : ""
+    }: `;
+    followersNode.appendChild(followersLabel);
+
+    // Container for followers' links
+    const followersList = document.createElement("span");
+
+    // Fetch and display each follower's name
+    Promise.all(followingUsersArray.map(getName)).then((userNames) => {
+      userNames.forEach((userName, index) => {
+        const userLink = document.createElement("a");
+        userLink.href = "#";
+        userLink.innerText = userName;
+        userLink.classList.add("user-link");
+        userLink.setAttribute("user-id", followingUsersArray[index]);
+
+        followersList.appendChild(userLink);
+
+        if (index < userNames.length - 2) {
+          followersList.append(document.createTextNode(", "));
+        } else if (index === userNames.length - 2) {
+          followersList.append(document.createTextNode(", and "));
+        }
+      });
+    });
+
+    followersNode.appendChild(followersList);
+  }
+};
+
+const getName = (userId) =>
+  apiCall(`user?userId=${userId}`, "GET", {}).then((data) => data.name);
 
 const showPage = (pageName) => {
   const pages = document.querySelectorAll(".page");
