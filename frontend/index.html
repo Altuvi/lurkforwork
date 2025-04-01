@@ -148,10 +148,10 @@
       </div>
       <div id="page-feed" class="page hide">
         <button class="btn btn-primary" id="btn-logout">Logout</button>
-        <div class="profile-container">
-          <span class="profile-text">My Profile</span>
-          <i class="bi bi-person-circle"></i>
-        </div>
+        <a class="my-profile-container user-link" href="#">
+          <span class="profile-text user-link">My Profile</span>
+          <i class="bi bi-person-circle user-link"></i>
+        </a>
 
         <h1>Feed</h1>
         <div id="feed-content" class="list-group"></div>
@@ -168,9 +168,13 @@
         </nav>
       </div>
       <div id="page-profile" class="page hide">
-        <div id="user-bio" class="profile-container">
+        <a class="my-profile-container user-link" href="#">
+          <span class="profile-text user-link">My Profile</span>
+          <i class="bi bi-person-circle user-link"></i>
+        </a>
+        <div id="user-bio">
           <img id="profile-user-image" src="" alt="Profile Picture" />
-          <h2 id="profile-user-name">Clement</h2>
+          <h2 id="profile-user-name"></h2>
           <p id="profile-user-email"></p>
           <p id="profile-user-followers"></p>
         </div>

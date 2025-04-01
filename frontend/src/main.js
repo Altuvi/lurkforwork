@@ -5,6 +5,7 @@ import { fileToDataUrl } from "./helpers.js";
 let token = localStorage.getItem("lurkforwork_token");
 let jobIndex = 0;
 const errorPopup = new bootstrap.Modal(document.getElementById("popupError"));
+let loggedInUserId = localStorage.getItem("lurkforwork_userId");
 
 function apiCall(path, method, data) {
   return new Promise((resolve, reject) => {
@@ -51,6 +52,8 @@ document.getElementById("btn-register").addEventListener("click", () => {
     (data) => {
       localStorage.setItem("lurkforwork_token", data.token);
       token = localStorage.getItem("lurkforwork_token");
+      localStorage.setItem("lurkforwork_userId", data.userId);
+      loggedInUserId = localStorage.getItem("lurkforwork_userId");
       showPage("feed");
     },
     // Show register error popup
@@ -74,6 +77,8 @@ document.getElementById("btn-login").addEventListener("click", () => {
       localStorage.setItem("lurkforwork_token", data.token);
       token = localStorage.getItem("lurkforwork_token");
       showPage("feed");
+      localStorage.setItem("lurkforwork_userId", data.userId);
+      loggedInUserId = localStorage.getItem("lurkforwork_userId");
     },
     // Login failed, show popup
     (data) => {
@@ -147,6 +152,7 @@ const profileEventListeners = () => {
     if (e.target.classList.contains("user-link")) {
       e.preventDefault();
       const userId = e.target.getAttribute("user-id");
+      console.log(userId);
 
       apiCall(`user?userId=${userId}`, "GET", {}).then((data) => {
         const userBio = document.getElementById("user-bio");
@@ -157,8 +163,10 @@ const profileEventListeners = () => {
 
         // Update user email (Clear & Repopulate)
         const userEmail = userBio.querySelector("#profile-user-email");
-        while (userEmail.firstChild)
-          userEmail.removeChild(userEmail.firstChild); // Clear children
+        while (userEmail.firstChild) {
+          // Clear children
+          userEmail.removeChild(userEmail.firstChild);
+        }
 
         const emailLabel = document.createElement("strong");
         emailLabel.textContent = "Email: ";
@@ -180,11 +188,36 @@ const profileEventListeners = () => {
         // Update job section
         loadJobs(data);
 
+        // Remove existing Edit Profile button if it exists
+        const existingButton = document.getElementById("button-edit-profile");
+        if (existingButton) {
+          existingButton.remove();
+        }
+
+        // Check if profile is loggedInUser's profile
+        if (userId === loggedInUserId) {
+          // Create Edit Profile buttone element
+          const editProfileButton = document.createElement("button");
+          editProfileButton.id = "button-edit-profile";
+          editProfileButton.innerText = "Edit Profile";
+          editProfileButton.classList.add("btn", "btn-primary");
+          userBio.appendChild(editProfileButton);
+
+          editProfileButton.addEventListener("click", () => {
+            console.log("Edit Profile button clicked!");
+            // openEditProfileModal(); // Example function (replace with actual behavior)
+          });
+        }
+
         // Show profile page
         showPage("profile");
       });
     }
   });
+};
+
+const openEditProfileModal = () => {
+  //  Create modal
 };
 
 const clearJobs = () => {
@@ -312,6 +345,18 @@ const showPage = (pageName) => {
   if (pageName === "feed") {
     jobIndex = 0;
     loadFeed(jobIndex);
+  }
+  if (pageName !== "login" && pageName != "register") {
+    const myProfileContainers = document.querySelectorAll(
+      ".my-profile-container"
+    );
+    myProfileContainers.forEach((container) => {
+      container.setAttribute("user-id", loggedInUserId);
+      container
+        .querySelector(".profile-text")
+        .setAttribute("user-id", loggedInUserId);
+      container.querySelector("i").setAttribute("user-id", loggedInUserId);
+    });
   }
 };
 
