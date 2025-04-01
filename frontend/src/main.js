@@ -3,7 +3,6 @@ import { BACKEND_PORT } from "./config.js";
 import { fileToDataUrl } from "./helpers.js";
 
 let token = localStorage.getItem("lurkforwork_token");
-let currentPage = 1;
 let jobIndex = 0;
 const errorPopup = new bootstrap.Modal(document.getElementById("popupError"));
 
@@ -133,22 +132,23 @@ document.getElementById("pagination").addEventListener("click", (e) => {
   }
 });
 
-document.querySelectorAll(".user-link").forEach((link) => {
-  console.log(link);
-  link.addEventListener("click", (e) => {
-    e.preventDefault();
-    let userId = link.getAttribute("user-id");
-    // const userName = link.getAttribute("user-name");
-    console.log(userId);
-    // apiCall(`user?userName=${userName}`, "GET", {}).then((data) => {
-    //   console.log(data);
-    //   document.getElementById("profile-name").innerText = data.name;
-    //   document.getElementById("profile-email").innerText = data.email;
-    //   document.getElementById("profile-bio").innerText = data.bio;
-    //   showPage("profile");
-    // });
+const profileEventListeners = () => {
+  document.querySelectorAll(".user-link").forEach((link) => {
+    // console.log(link);
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const userId = link.getAttribute("user-id");
+      console.log(userId);
+      apiCall(`user?userId=${userId}`, "GET", {}).then((data) => {
+        console.log(data);
+        // document.getElementById("profile-name").innerText = data.name;
+        // document.getElementById("profile-email").innerText = data.email;
+        // document.getElementById("profile-bio").innerText = data.bio;
+        // showPage("profile");
+      });
+    });
   });
-});
+};
 
 const showPage = (pageName) => {
   const pages = document.querySelectorAll(".page");
@@ -243,15 +243,13 @@ const loadFeed = (currjobIndex) => {
     const jobList = document.getElementById("feed-content");
     const jobItem = document.getElementById("job-item-template");
 
-    for (const job of data) {
-      // Create job item
-      let newJobItem = jobItem.cloneNode(true);
+    const jobPromises = data.map((job) => {
+      return apiCall(`user?userId=${job.creatorId}`, "GET", {}).then((data) => {
+        // Create job item
+        let newJobItem = jobItem.cloneNode(true);
 
-      // get name of creatorId using GET request
-      let creatorName = "";
-      apiCall(`user?userId=${job.creatorId}`, "GET", {}).then((data) => {
         // Get name
-        creatorName = data.name;
+        const creatorName = data.name;
 
         // format date of createdAt
         const postingDate = getJobDate(job.createdAt);
@@ -275,7 +273,7 @@ const loadFeed = (currjobIndex) => {
         // const commentsOutput = `${userComments.join("\n")}`;
 
         // Update job item content
-        newJobItem.querySelector("#job-id").innerText = job.id;
+        newJobItem.id = job.id;
         newJobItem.querySelector("#job-title").innerText = job.title;
         newJobItem.querySelector("#job-posting-date").innerText = postingDate;
         newJobItem.querySelector("#job-creator").innerText = creatorName;
@@ -304,9 +302,13 @@ const loadFeed = (currjobIndex) => {
 
         jobList.appendChild(newJobItem);
       });
-    }
+    });
 
-    // document.getElementById("feed-content").innerText = string;
+    // Wait for all API calls to complete
+    Promise.all(jobPromises).then(() => {
+      // This will now run only after all jobs are loaded
+      profileEventListeners();
+    });
   });
 };
 
