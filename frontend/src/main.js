@@ -90,13 +90,13 @@ document.getElementById("btn-logout").addEventListener("click", () => {
   showPage("login");
 });
 
-// Like button
-document.getElementById("feed-content").addEventListener("click", (e) => {
+const likeJobButton = (e) => {
   if (e.target.matches("#btn-like")) {
     e.preventDefault();
     let target = e.target;
     const jobElement = target.closest("div");
-    const jobId = parseInt(jobElement.querySelector("#job-id").innerText);
+    console.log(jobElement);
+    const jobId = jobElement.id;
     // console.log(jobId);
 
     // trigger a api request (PUT /job/like)
@@ -112,6 +112,16 @@ document.getElementById("feed-content").addEventListener("click", (e) => {
       }
     );
   }
+};
+
+// Like button for feed page
+document.getElementById("feed-content").addEventListener("click", (e) => {
+  likeJobButton(e);
+});
+
+// Like button for profile page
+document.getElementById("page-profile").addEventListener("click", (e) => {
+  likeJobButton(e);
 });
 
 document.getElementById("pagination").addEventListener("click", (e) => {
