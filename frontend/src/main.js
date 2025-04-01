@@ -133,39 +133,47 @@ document.getElementById("pagination").addEventListener("click", (e) => {
 });
 
 const profileEventListeners = () => {
-  document.querySelectorAll(".user-link").forEach((link) => {
-    // console.log(link);
-    link.addEventListener("click", (e) => {
+  document.body.addEventListener("click", (e) => {
+    if (e.target.classList.contains("user-link")) {
       e.preventDefault();
-      const userId = link.getAttribute("user-id");
-      console.log(userId);
+      const userId = e.target.getAttribute("user-id");
+
       apiCall(`user?userId=${userId}`, "GET", {}).then((data) => {
-        console.log(data);
         const userBio = document.getElementById("user-bio");
 
-        userBio.querySelector("#profile-user-name").innerText = data.name;
+        // Update user name
+        const userNameEl = userBio.querySelector("#profile-user-name");
+        userNameEl.innerText = data.name;
 
+        // Update user email (Clear & Repopulate)
         const userEmail = userBio.querySelector("#profile-user-email");
-        let emailLabel = document.createElement("strong");
-        emailLabel.innerText = "Email: ";
+        while (userEmail.firstChild)
+          userEmail.removeChild(userEmail.firstChild); // Clear children
+
+        const emailLabel = document.createElement("strong");
+        emailLabel.textContent = "Email: ";
         userEmail.appendChild(emailLabel);
         userEmail.appendChild(document.createTextNode(data.email));
 
-        if (data.image) {
-          userBio.querySelector("#profile-user-image").src = data.image;
-        }
+        // Update user image
+        const userImage = userBio.querySelector("#profile-user-image");
+        if (data.image) userImage.src = data.image;
 
-        formatFollowers(
-          userBio.querySelector("#profile-user-followers"),
-          data.usersWhoWatchMeUserIds
+        // Update followers section (Ensuring it's cleared before appending)
+        const followersContainer = userBio.querySelector(
+          "#profile-user-followers"
         );
+        while (followersContainer.firstChild)
+          followersContainer.removeChild(followersContainer.firstChild);
+        formatFollowers(followersContainer, data.usersWhoWatchMeUserIds);
 
-        // Append to user-jobs div
+        // Update job section
         loadJobs(data);
 
+        // Show profile page
         showPage("profile");
       });
-    });
+    }
   });
 };
 
@@ -205,11 +213,14 @@ const createJob = (job, creatorName) => {
   // format like and comments
 
   const numLikes = job.likes.length;
+  const numComments = job.comments.length;
 
   formatLikes(job.likes, newJobItem);
 
   const numLikesOutput = `${numLikes} Like${numLikes !== 1 ? "s" : ""}`;
-  const numComments = job.comments.length;
+  const numCommentsOutput = `${numComments} Comment${
+    numComments !== 1 ? "s" : ""
+  }`;
 
   formatComments(job.comments, newJobItem);
 
@@ -224,8 +235,7 @@ const createJob = (job, creatorName) => {
   newJobItem.querySelector("#job-start-date").innerText = startingDate;
   newJobItem.querySelector("#job-description").innerText = job.description;
   newJobItem.querySelector("#job-num-likes").innerText = numLikesOutput;
-  newJobItem.querySelector("#job-num-comments").innerText =
-    numComments.toString();
+  newJobItem.querySelector("#job-num-comments").innerText = numCommentsOutput;
 
   // newJobItem.setAttribute("id", job.id);
   newJobItem.id = job.id;
