@@ -244,7 +244,56 @@
               aria-label="Close"
             ></button>
           </div>
-          <div class="modal-body"></div>
+          <div class="modal-body">
+            <form action="" id="form-edit-profile">
+              <div class="mb-3">
+                <label for="edit-name" class="form-label">Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="edit-name"
+                  required
+                />
+              </div>
+
+              <!-- Email -->
+              <div class="mb-3">
+                <label for="edit-email" class="form-label">Email</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="edit-email"
+                  required
+                />
+              </div>
+
+              <!-- Password -->
+              <div class="mb-3">
+                <label for="edit-password" class="form-label"
+                  >New Password</label
+                >
+                <input
+                  type="password"
+                  class="form-control"
+                  id="edit-password"
+                />
+                <small class="text-muted"
+                  >Leave blank to keep current password.</small
+                >
+              </div>
+
+              <!-- Image Upload -->
+              <div class="mb-3">
+                <label for="edit-image" class="form-label">Profile Image</label>
+                <input
+                  type="file"
+                  class="form-control"
+                  id="edit-image"
+                  accept="image/*"
+                />
+              </div>
+            </form>
+          </div>
           <div class="modal-footer">
             <button
               type="button"
