@@ -119,6 +119,7 @@ const likeJobButton = (e) => {
     }).then(
       (data) => {
         console.log("Like added");
+        // showPage("feed");
       },
       (data) => {
         console.log(data.error);
@@ -393,21 +394,53 @@ const createJob = (job, creatorName) => {
   newJobItem.querySelector("#job-num-likes").innerText = numLikesOutput;
   newJobItem.querySelector("#job-num-comments").innerText = numCommentsOutput;
 
-  // newJobItem.setAttribute("id", job.id);
-  newJobItem.id = job.id;
-
   const jobImage = newJobItem.querySelector("#job-image");
   jobImage.setAttribute("src", job.image);
   jobImage.setAttribute("alt", `${creatorName} logo`);
 
-  // Remove id attribute to prevent duplicates
-  // newJobItem.removeAttribute("id");
+  // If job is created by logged-in user, create update button
+  if (job.creatorId === parseInt(loggedInUserId)) {
+    const actionContainer = document.createElement("div");
+    actionContainer.classList.add(
+      "job-actions",
+      "d-flex",
+      "justify-content-end",
+      "mt-3"
+    );
+
+    // Create Update button
+    const updateButton = document.createElement("button");
+    updateButton.innerText = "Update";
+    updateButton.setAttribute("job-id", job.id);
+    updateButton.classList.add(
+      "btn",
+      "btn-warning",
+      "btn-sm",
+      "me-2",
+      "btn-update"
+    );
+    updateButton.addEventListener("click", () => handleUpdateJob(job));
+
+    // Create Delete button
+    const deleteButton = document.createElement("button");
+    deleteButton.innerText = "Delete";
+    deleteButton.setAttribute("job-id", job.id);
+    deleteButton.classList.add("btn", "btn-danger", "btn-sm", "btn-delete");
+    deleteButton.addEventListener("click", () => handleDeleteJob(job));
+
+    // Append buttons
+    actionContainer.appendChild(updateButton);
+    actionContainer.appendChild(deleteButton);
+    newJobItem.appendChild(actionContainer);
+  }
 
   // Make new job item visible
   newJobItem.style.display = "block";
 
   return newJobItem;
 };
+
+const handleDeleteJob = () => {};
 
 const formatFollowers = (followersNode, followingUsersArray) => {
   if (followingUsersArray.length === 0) {
@@ -564,6 +597,8 @@ const loadFeed = (currjobIndex) => {
       profileEventListeners();
       watchBtnListener();
       createJobListener();
+      // handleUpdateJob();
+      // handleDeleteJob();
     });
   });
 };
@@ -571,9 +606,7 @@ const loadFeed = (currjobIndex) => {
 const createJobListener = () => {
   document.getElementById("btn-create-job").addEventListener("click", () => {
     // Create Modal to create job
-    const jobModal = new bootstrap.Modal(
-      document.getElementById("modal-create-job")
-    );
+    const jobModal = new bootstrap.Modal(document.getElementById("modal-job"));
     jobModal.show();
 
     updateCreateJobListener();
@@ -581,54 +614,52 @@ const createJobListener = () => {
 };
 
 const updateCreateJobListener = () => {
-  document
-    .getElementById("btn-create-job-submit")
-    .addEventListener("click", () => {
-      const title = document.getElementById("cj-title").value;
-      const startDateInput = document.getElementById("cj-start-date").value;
-      const description = document.getElementById("cj-description").value;
-      const image = document.getElementById("cj-image").files[0];
+  document.getElementById("btn-job-submit").addEventListener("click", () => {
+    const title = document.getElementById("cj-title").value;
+    const startDateInput = document.getElementById("cj-start-date").value;
+    const description = document.getElementById("cj-description").value;
+    const image = document.getElementById("cj-image").files[0];
 
-      // Validate inputs
-      if (!title || !startDateInput || !description) {
-        showToast("❌ Please fill in all required fields.");
-        return;
-      }
+    // Validate inputs
+    if (!title || !startDateInput || !description) {
+      showToast("❌ Please fill in all required fields.");
+      return;
+    }
 
-      // Convert DD/MM/YYYY to a Date object
-      const dateParts = startDateInput.split("/");
-      if (dateParts.length !== 3) {
-        showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
-        return;
-      }
-      const [day, month, year] = dateParts.map(Number);
-      const startDate = new Date(year, month - 1, day);
+    // Convert DD/MM/YYYY to a Date object
+    const dateParts = startDateInput.split("/");
+    if (dateParts.length !== 3) {
+      showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
+      return;
+    }
+    const [day, month, year] = dateParts.map(Number);
+    const startDate = new Date(year, month - 1, day);
 
-      // Ensure start date is in future
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      if (startDate <= today) {
-        showToast("❌ Start date must be in the future.");
-        return;
-      }
+    // Ensure start date is in future
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (startDate <= today) {
+      showToast("❌ Start date must be in the future.");
+      return;
+    }
 
-      // Convert to full date-time string (ISO format)
-      const fullDateTimeString = startDate.toISOString();
+    // Convert to full date-time string (ISO format)
+    const fullDateTimeString = startDate.toISOString();
 
-      // Put data in json object
-      const jobData = {
-        title: title,
-        start: fullDateTimeString,
-        description: description,
-      };
+    // Put data in json object
+    const jobData = {
+      title: title,
+      start: fullDateTimeString,
+      description: description,
+    };
 
-      fileToDataUrl(image).then((imageUrl) => {
-        jobData.image = imageUrl;
+    fileToDataUrl(image).then((imageUrl) => {
+      jobData.image = imageUrl;
 
-        // Send job data to API
-        postJob(jobData);
-      });
+      // Send job data to API
+      postJob(jobData);
     });
+  });
 };
 
 const postJob = (jobData) => {
@@ -637,10 +668,8 @@ const postJob = (jobData) => {
       showToast("✅ Job posted successfully!");
 
       // Reset form
-      document.getElementById("form-create-job").reset();
-      bootstrap.Modal.getInstance(
-        document.getElementById("modal-create-job")
-      ).hide();
+      document.getElementById("form-job").reset();
+      bootstrap.Modal.getInstance(document.getElementById("modal-job")).hide();
 
       // Load feed again
       showPage("feed");
