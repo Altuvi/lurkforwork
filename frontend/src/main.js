@@ -272,6 +272,63 @@ const sendWatchUpdate = (email, turnOn) => {
 
 const openEditProfileModal = (currName, currEmail) => {
   //  Create modal
+  let ePModal = new bootstrap.Modal(
+    document.getElementById("modal-edit-profile")
+  );
+
+  document.getElementById("edit-name").value = currName;
+  document.getElementById("edit-email").value = currEmail;
+
+  ePModal.show();
+  updateProfileListenser(currEmail);
+};
+
+const updateProfileListenser = (currEmail) => {
+  document.getElementById("btn-save-changes").addEventListener("click", (e) => {
+    e.preventDefault();
+
+    // Collect form data
+    const name = document.getElementById("edit-name").value;
+    const email = document.getElementById("edit-email").value;
+    const password = document.getElementById("edit-password").value;
+    const image = document.getElementById("edit-image").files[0];
+
+    // Create json object to be parsed
+    const formData = {};
+    formData["name"] = name;
+
+    // Only add to json if email is changed
+    if (email !== currEmail) formData["email"] = email;
+    // Only send if changed
+    if (password) formData["password"] = password;
+    if (image) {
+      fileToDataUrl(image).then((dataUrl) => {
+        formData["image"] = dataUrl;
+
+        // Send API request after image is processed
+        sendUserUpdate(formData);
+      });
+    } else {
+      // If no image, then send immediately
+      console.log(JSON.stringify(formData));
+      sendUserUpdate(formData);
+    }
+  });
+};
+
+const sendUserUpdate = (formData) => {
+  apiCall("user", "PUT", formData)
+    .then(() => {
+      document.getElementById("popupLabel").innerText =
+        "Profile updated successfully!";
+      popupModal.show();
+    })
+    .catch((data) => {
+      document.getElementById("popupLabel").innerText =
+        "Error updating profile";
+      document.querySelector(".modal-body").innerText = data.error;
+      popupModal.show();
+    });
 };
 
 const clearJobs = () => {
