@@ -33,20 +33,20 @@
         </nav>
     </header> -->
     <main role="main">
-      <!-- Error Popup Modal -->
+      <!-- Simple Popup Modal Template -->
       <div
         class="modal fade"
-        id="popupError"
+        id="popup"
         data-bs-backdrop="static"
         data-bs-keyboard="false"
         tabindex="-1"
-        aria-labelledby="errorLabel"
+        aria-labelledby="popup"
         aria-hidden="true"
       >
         <div class="modal-dialog">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5" id="errorLabel">Register Error</h1>
+              <h1 class="modal-title fs-5" id="popupLabel"></h1>
               <button
                 type="button"
                 class="btn-close"
@@ -54,7 +54,7 @@
                 aria-label="Close"
               ></button>
             </div>
-            <div class="modal-body">Invalid email or password.</div>
+            <div class="modal-body"></div>
             <div class="modal-footer">
               <button
                 type="button"
@@ -70,23 +70,25 @@
       <div id="page-login" class="page hide">
         <h1>Login</h1>
         <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-email">Email</span>
+          <span class="input-group-text" id="login-email-label">Email</span>
           <input
             type="text"
             class="form-control"
             placeholder="hayden@gmail.com"
             aria-label="Email"
-            aria-describedby="basic-email"
+            aria-describedby="login-email"
             id="login-email"
           />
         </div>
         <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-password1">Password</span>
+          <span class="input-group-text" id="login-password-label"
+            >Password</span
+          >
           <input
             type="password"
             class="form-control"
             aria-label="Password"
-            aria-describedby="basic-password1"
+            aria-describedby="login-password"
             id="login-password"
           />
         </div>
@@ -98,13 +100,13 @@
       <div id="page-register" class="page hide">
         <h1>Register</h1>
         <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-email">Email</span>
+          <span class="input-group-text" id="register-email">Email</span>
           <input
             type="text"
             class="form-control"
             placeholder="clement@gmail.com"
             aria-label="Email"
-            aria-describedby="basic-email"
+            aria-describedby="profile-email"
             id="register-email"
           />
         </div>
@@ -120,17 +122,17 @@
           />
         </div>
         <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-password1">Password</span>
+          <span class="input-group-text" id="register-password1">Password</span>
           <input
             type="password"
             class="form-control"
             aria-label="Password"
-            aria-describedby="basic-password1"
+            aria-describedby="profile-password1"
             id="register-password"
           />
         </div>
         <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-password2"
+          <span class="input-group-text" id="register-password2"
             >Confirm Password</span
           >
           <input
@@ -147,7 +149,10 @@
         <a internal-link="login" href="#"><p>(Login instead)</p></a>
       </div>
       <div id="page-feed" class="page hide">
-        <button class="btn btn-primary" id="btn-logout">Logout</button>
+        <button class="btn btn-danger logout" id="btn-logout">Logout</button>
+
+        <button id="btn-feed-watch" class="btn btn-primary">Watch User</button>
+
         <a class="my-profile-container user-link" href="#">
           <span class="profile-text user-link">My Profile</span>
           <i class="bi bi-person-circle user-link"></i>
@@ -155,6 +160,7 @@
 
         <h1>Feed</h1>
         <div id="feed-content" class="list-group"></div>
+        <br />
         <nav aria-label="Page navigation">
           <ul id="pagination" class="pagination justify-content-end">
             <li id="page-prev" class="page-item">
@@ -168,6 +174,7 @@
         </nav>
       </div>
       <div id="page-profile" class="page hide">
+        <button class="btn btn-danger logout" id="btn-logout">Logout</button>
         <a class="my-profile-container user-link" href="#">
           <span class="profile-text user-link">My Profile</span>
           <i class="bi bi-person-circle user-link"></i>
@@ -212,6 +219,51 @@
       <br />
       <p class="fw-bold d-inline">Comments:</p>
       <div id="job-user-comments"></div>
+    </div>
+
+    <!-- Edit Profile Modal Template-->
+    <div
+      class="modal fade"
+      id="modal-edit-profile"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false"
+      tabindex="-1"
+      aria-labelledby="staticBackdropLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="staticBackdropLabel">
+              Modal title
+            </h1>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body"></div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button
+              id="btn-save-changes"
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+            >
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- <footer>
