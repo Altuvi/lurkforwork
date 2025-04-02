@@ -440,6 +440,98 @@ const createJob = (job, creatorName) => {
   return newJobItem;
 };
 
+const handleUpdateJob = (job) => {
+  const updateButtons = document.querySelectorAll(".btn-update");
+  updateButtons.forEach((updateBtn) => {
+    updateBtn.addEventListener("click", () => {
+      const jobId = updateBtn.getAttribute("job-id");
+
+      document.getElementById("job-label").innerText = "Edit Job";
+      document.getElementById("btn-job-submit").innerText = "Update Job";
+
+      // Pre-populate fields
+      document.getElementById("cj-title").value = job.title;
+      document.getElementById("cj-start-date").value = new Date(
+        job.start
+      ).toLocaleDateString("en-AU");
+      document.getElementById("cj-description").value = job.description;
+
+      const editJobModal = new bootstrap.Modal(
+        document.getElementById("modal-job")
+      );
+      editJobModal.show();
+
+      // Event listener for update button
+      document
+        .getElementById("btn-job-submit")
+        .addEventListener("click", () => {
+          const updatedTitle = document.getElementById("cj-title").value;
+          const updatedStartDateInput =
+            document.getElementById("cj-start-date").value;
+          const updatedDescription =
+            document.getElementById("cj-description").value;
+          const updatedImage =
+            document.getElementById("edit-job-image").files[0];
+
+          // Validate input
+          if (!updatedTitle || !updatedStartDateInput || !updatedDescription) {
+            showToast("❌ Please fill in all required fields.");
+            return;
+          }
+
+          // Convert DD/MM/YYYY to a Date object
+          const dateParts = updatedStartDateInput.split("/");
+          if (dateParts.length !== 3) {
+            showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
+            return;
+          }
+          const [day, month, year] = dateParts.map(Number);
+          const updatedStartDate = new Date(year, month - 1, day);
+
+          // Ensure start date is in future
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          if (updatedStartDate <= today) {
+            showToast("❌ Start date must be in the future.");
+            return;
+          }
+
+          // Convert to full date-time string (ISO format)
+          const fullDateTimeString = startDate.toISOString();
+
+          const updateJobData = {
+            id: parseInt(jobId),
+            title: updatedTitle,
+            start: updatedStartDate,
+            description: updatedDescription,
+          };
+
+          fileToDataUrl(updatedImage).then((imageUrl) => {
+            updateJobData.image = imageUrl;
+
+            // Send API request
+            updateJob(updateJobData);
+          });
+        });
+    });
+  });
+};
+
+const updateJob = (jobData) => {
+  apiCall("job", "PUT", jobData)
+    .then(() => {
+      showToast("✅ Job updated successfully!");
+      bootstrap.Modal.getInstance(
+        document.getElementById("editJobModal")
+      ).hide();
+      showPage("feed"); // Reload feed
+    })
+    .catch((data) => {
+      console.error("Job Update Error:", data.error);
+      showToast("❌ Failed to update job. Please try again.");
+    });
+};
+
 const handleDeleteJob = () => {};
 
 const formatFollowers = (followersNode, followingUsersArray) => {
