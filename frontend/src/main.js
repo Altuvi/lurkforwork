@@ -568,7 +568,18 @@ const loadFeed = (currjobIndex) => {
       // This will now run only after all jobs are loaded
       profileEventListeners();
       watchBtnListener();
+      createJobListener();
     });
+  });
+};
+
+const createJobListener = () => {
+  document.getElementById("btn-create-job").addEventListener("click", () => {
+    // Create Modal to create job
+    const jobModal = new bootstrap.Modal(
+      document.getElementById("modal-create-job")
+    );
+    jobModal.show();
   });
 };
 
@@ -603,29 +614,18 @@ const updateWatchUserListener = () => {
         "input-watch-user-email"
       ).value;
 
-      // Get logged-in user's email
-      getEmail(loggedInUserId).then((loggedInEmail) => {
-        if (watchUserEmail === loggedInEmail) {
-          // Trigger error popup
-          document.getElementById("popupLabel").innerText = "Watch User Error";
-          document.querySelector(".modal-body").innerText =
-            "Please enter an email other than your own";
-          popupModal.show();
-        } else {
-          apiCall("user/watch", "PUT", {
-            email: watchUserEmail,
-            turnon: true,
-          })
-            .then(() => {
-              showToast("✅ Successfully added user to watch list!");
-              showPage("feed");
-            })
-            .catch((data) => {
-              console.log("Watch User Error:", data.error);
-              showToast("❌ Failed to watch user. Please try again.");
-            });
-        }
-      });
+      apiCall("user/watch", "PUT", {
+        email: watchUserEmail,
+        turnon: true,
+      })
+        .then(() => {
+          showToast("✅ Successfully added user to watch list!");
+          showPage("feed");
+        })
+        .catch((data) => {
+          console.log("Watch User Error:", data.error);
+          showToast("❌ Failed to watch user. Please try again.");
+        });
     });
 };
 
