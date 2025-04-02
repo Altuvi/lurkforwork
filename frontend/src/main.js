@@ -485,11 +485,6 @@ const formatLikes = (likes, newJobItem) => {
   // console.log(jobId);
   let container = newJobItem.querySelector("#job-user-likes");
 
-  // Join the usernames with commas and "and"
-  if (likes.length === 0) {
-    container.innerText = "No likes yet";
-  }
-
   let strongText = document.createElement("strong");
   strongText.innerText = "Liked by: ";
   container.appendChild(strongText);
@@ -580,7 +575,80 @@ const createJobListener = () => {
       document.getElementById("modal-create-job")
     );
     jobModal.show();
+
+    updateCreateJobListener();
   });
+};
+
+const updateCreateJobListener = () => {
+  document
+    .getElementById("btn-create-job-submit")
+    .addEventListener("click", () => {
+      const title = document.getElementById("cj-title").value;
+      const startDateInput = document.getElementById("cj-start-date").value;
+      const description = document.getElementById("cj-description").value;
+      const image = document.getElementById("cj-image").files[0];
+
+      // Validate inputs
+      if (!title || !startDateInput || !description) {
+        showToast("❌ Please fill in all required fields.");
+        return;
+      }
+
+      // Convert DD/MM/YYYY to a Date object
+      const dateParts = startDateInput.split("/");
+      if (dateParts.length !== 3) {
+        showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
+        return;
+      }
+      const [day, month, year] = dateParts.map(Number);
+      const startDate = new Date(year, month - 1, day);
+
+      // Ensure start date is in future
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (startDate <= today) {
+        showToast("❌ Start date must be in the future.");
+        return;
+      }
+
+      // Convert to full date-time string (ISO format)
+      const fullDateTimeString = startDate.toISOString();
+
+      // Put data in json object
+      const jobData = {
+        title: title,
+        start: fullDateTimeString,
+        description: description,
+      };
+
+      fileToDataUrl(image).then((imageUrl) => {
+        jobData.image = imageUrl;
+
+        // Send job data to API
+        postJob(jobData);
+      });
+    });
+};
+
+const postJob = (jobData) => {
+  apiCall("job", "POST", jobData)
+    .then(() => {
+      showToast("✅ Job posted successfully!");
+
+      // Reset form
+      document.getElementById("form-create-job").reset();
+      bootstrap.Modal.getInstance(
+        document.getElementById("modal-create-job")
+      ).hide();
+
+      // Load feed again
+      showPage("feed");
+    })
+    .catch((error) => {
+      console.error("Job Posting Error:", error);
+      showToast("❌ Failed to post job. Please try again.");
+    });
 };
 
 const watchBtnListener = () => {

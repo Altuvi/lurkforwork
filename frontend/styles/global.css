@@ -42,3 +42,8 @@ main {
 .bi-person-circle {
   font-size: 40px;
 }
+
+.img-thumbnail {
+  width: 10%;
+  height: 10%;
+}

@@ -403,40 +403,40 @@
             ></button>
           </div>
           <div class="modal-body">
-            <form id="postJobForm">
+            <form id="form-create-job">
               <!-- Job Title -->
               <div class="mb-3">
-                <label for="jobTitle" class="form-label">Job Title</label>
+                <label for="cj-title" class="form-label">Job Title</label>
                 <input
                   type="text"
                   class="form-control"
-                  id="jobTitle"
+                  id="cj-title"
                   required
                 />
               </div>
 
               <!-- Job Start Date -->
               <div class="mb-3">
-                <label for="jobStartDate" class="form-label"
+                <label for="cj-start-date" class="form-label"
                   >Start Date (DD/MM/YYYY)</label
                 >
                 <input
                   type="text"
                   class="form-control"
-                  id="jobStartDate"
-                  placeholder="e.g. 15/08/2024"
+                  id="cj-start-date"
+                  placeholder="e.g. 15/08/2026"
                   required
                 />
               </div>
 
               <!-- Job Description -->
               <div class="mb-3">
-                <label for="jobDescription" class="form-label"
+                <label for="cj-description" class="form-label"
                   >Job Description</label
                 >
                 <textarea
                   class="form-control"
-                  id="jobDescription"
+                  id="cj-description"
                   rows="3"
                   required
                 ></textarea>
@@ -444,12 +444,13 @@
 
               <!-- Job Image -->
               <div class="mb-3">
-                <label for="jobImage" class="form-label">Upload Image</label>
+                <label for="cj-image" class="form-label">Upload Image</label>
                 <input
                   type="file"
                   class="form-control"
-                  id="jobImage"
+                  id="cj-image"
                   accept="image/png, image/jpeg"
+                  required
                 />
               </div>
             </form>
@@ -463,6 +464,7 @@
               Close
             </button>
             <button
+              id="btn-create-job-submit"
               type="button"
               class="btn btn-primary"
               data-bs-dismiss="modal"
