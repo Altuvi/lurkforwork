@@ -54,6 +54,7 @@ document.getElementById("btn-register").addEventListener("click", () => {
       token = localStorage.getItem("lurkforwork_token");
       localStorage.setItem("lurkforwork_userId", data.userId);
       loggedInUserId = localStorage.getItem("lurkforwork_userId");
+
       showPage("feed");
     },
     // Show register error popup
@@ -78,6 +79,7 @@ document.getElementById("btn-login").addEventListener("click", () => {
       token = localStorage.getItem("lurkforwork_token");
       localStorage.setItem("lurkforwork_userId", data.userId);
       loggedInUserId = localStorage.getItem("lurkforwork_userId");
+
       showPage("feed");
     },
     // Login failed, show popup
@@ -565,8 +567,66 @@ const loadFeed = (currjobIndex) => {
     Promise.all(jobPromises).then(() => {
       // This will now run only after all jobs are loaded
       profileEventListeners();
+      watchBtnListener();
     });
   });
+};
+
+const watchBtnListener = () => {
+  document.getElementById("btn-feed-watch").addEventListener("click", () => {
+    const watchModal = new bootstrap.Modal(
+      document.getElementById("modal-watch-user")
+    );
+    watchModal.show();
+
+    updateWatchUserListener();
+  });
+};
+
+const showToast = (message) => {
+  const toastElement = document.getElementById("liveToast");
+  const toastBody = toastElement.querySelector(".toast-body");
+  toastBody.innerText = message;
+
+  const toast = new bootstrap.Toast(toastElement);
+  toast.show();
+};
+
+const getEmail = (userId) =>
+  apiCall(`user?userId=${userId}`, "GET", {}).then((data) => data.email);
+
+const updateWatchUserListener = () => {
+  document
+    .getElementById("btn-watch-user-submit")
+    .addEventListener("click", () => {
+      const watchUserEmail = document.getElementById(
+        "input-watch-user-email"
+      ).value;
+
+      // Get logged-in user's email
+      getEmail(loggedInUserId).then((loggedInEmail) => {
+        if (watchUserEmail === loggedInEmail) {
+          // Trigger error popup
+          document.getElementById("popupLabel").innerText = "Watch User Error";
+          document.querySelector(".modal-body").innerText =
+            "Please enter an email other than your own";
+          popupModal.show();
+        } else {
+          apiCall("user/watch", "PUT", {
+            email: watchUserEmail,
+            turnon: true,
+          })
+            .then(() => {
+              showToast("✅ Successfully added user to watch list!");
+              showPage("feed");
+            })
+            .catch((data) => {
+              console.log("Watch User Error:", data.error);
+              showToast("❌ Failed to watch user. Please try again.");
+            });
+        }
+      });
+    });
 };
 
 const getJobDate = (createdAt) => {
