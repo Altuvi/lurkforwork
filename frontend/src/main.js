@@ -4,7 +4,7 @@ import { fileToDataUrl } from "./helpers.js";
 
 let token = localStorage.getItem("lurkforwork_token");
 let jobIndex = 0;
-const errorPopup = new bootstrap.Modal(document.getElementById("popupError"));
+const popupModal = new bootstrap.Modal(document.getElementById("popup"));
 let loggedInUserId = localStorage.getItem("lurkforwork_userId");
 
 function apiCall(path, method, data) {
@@ -38,9 +38,9 @@ document.getElementById("btn-register").addEventListener("click", () => {
 
   if (password !== passwordConfirm) {
     // Show password error popup
-    document.getElementById("errorLabel").innerText = "Register Error";
+    document.getElementById("popupLabel").innerText = "Register Error";
     document.querySelector(".modal-body").innerText = "Passwords do not match";
-    errorPopup.show();
+    popupModal.show();
     return;
   }
 
@@ -58,9 +58,9 @@ document.getElementById("btn-register").addEventListener("click", () => {
     },
     // Show register error popup
     (data) => {
-      document.getElementById("errorLabel").innerText = "Register Error";
+      document.getElementById("popupLabel").innerText = "Register Error";
       document.querySelector(".modal-body").innerText = data.error;
-      errorPopup.show();
+      popupModal.show();
     }
   );
 });
@@ -76,24 +76,30 @@ document.getElementById("btn-login").addEventListener("click", () => {
     (data) => {
       localStorage.setItem("lurkforwork_token", data.token);
       token = localStorage.getItem("lurkforwork_token");
-      showPage("feed");
       localStorage.setItem("lurkforwork_userId", data.userId);
       loggedInUserId = localStorage.getItem("lurkforwork_userId");
+      showPage("feed");
     },
     // Login failed, show popup
     (data) => {
-      document.getElementById("errorLabel").innerText = "Login Error";
+      document.getElementById("popupLabel").innerText = "Login Error";
       document.querySelector(".modal-body").innerText = data.error;
-      errorPopup.show();
+      popupModal.show();
     }
   );
 });
 
-document.getElementById("btn-logout").addEventListener("click", () => {
-  localStorage.removeItem("lurkforwork_token");
-  token = "";
-  showPage("login");
-});
+Array.from(document.getElementsByClassName("logout")).forEach(
+  (logoutButton) => {
+    logoutButton.addEventListener("click", () => {
+      localStorage.removeItem("lurkforwork_token");
+      localStorage.removeItem("lurkforwork_userId");
+      token = "";
+      loggedInUserId = "";
+      showPage("login");
+    });
+  }
+);
 
 const likeJobButton = (e) => {
   if (e.target.matches("#btn-like")) {
@@ -175,7 +181,7 @@ const profileEventListeners = () => {
 
         // Update user image
         const userImage = userBio.querySelector("#profile-user-image");
-        if (data.image) userImage.src = data.image;
+        userImage.src = data.image;
 
         // Update followers section (Ensuring it's cleared before appending)
         const followersContainer = userBio.querySelector(
@@ -189,14 +195,18 @@ const profileEventListeners = () => {
         loadJobs(data);
 
         // Remove existing Edit Profile button if it exists
-        const existingButton = document.getElementById("button-edit-profile");
-        if (existingButton) {
-          existingButton.remove();
-        }
+        const existingEditButton = document.getElementById(
+          "button-edit-profile"
+        );
+        if (existingEditButton) existingEditButton.remove();
+
+        // Remove existing Watch User button if it exists
+        const existingWatchButton = document.getElementById("btn-watch-user");
+        if (existingWatchButton) existingWatchButton.remove();
 
         // Check if profile is loggedInUser's profile
         if (userId === loggedInUserId) {
-          // Create Edit Profile buttone element
+          // Create Edit Profile button element
           const editProfileButton = document.createElement("button");
           editProfileButton.id = "button-edit-profile";
           editProfileButton.innerText = "Edit Profile";
@@ -204,9 +214,28 @@ const profileEventListeners = () => {
           userBio.appendChild(editProfileButton);
 
           editProfileButton.addEventListener("click", () => {
-            console.log("Edit Profile button clicked!");
-            // openEditProfileModal(); // Example function (replace with actual behavior)
+            openEditProfileModal(data.name, data.email);
           });
+        }
+
+        // Handle watch events on other users' profiles
+        if (userId !== loggedInUserId) {
+          // Create Watch User button element
+          const watchButton = document.createElement("button");
+          watchButton.id = "btn-watch-user";
+          watchButton.classList.add("btn", "btn-primary");
+
+          // If logged-in user is not in other users' followers list set innerText to watch
+
+          if (!data.usersWhoWatchMeUserIds.includes(parseInt(loggedInUserId))) {
+            watchButton.innerText = "Watch";
+          } else {
+            watchButton.innerText = "Unwatch";
+          }
+          userBio.append(watchButton);
+
+          // Event listener for watch/unwatch button
+          watchUserListener(data.email);
         }
 
         // Show profile page
@@ -216,7 +245,32 @@ const profileEventListeners = () => {
   });
 };
 
-const openEditProfileModal = () => {
+const watchUserListener = (email) => {
+  const watchButton = document.getElementById("btn-watch-user");
+  let turnOn = true;
+  watchButton.addEventListener("click", () => {
+    if (watchButton.innerText === "Watch") {
+      watchButton.innerText = "Unwatch";
+      sendWatchUpdate(email, turnOn);
+    } else {
+      watchButton.innerText = "Watch";
+      turnOn = false;
+      sendWatchUpdate(email, turnOn);
+    }
+  });
+};
+
+const sendWatchUpdate = (email, turnOn) => {
+  apiCall("user/watch", "PUT", { email: email, turnon: turnOn })
+    .then(() => {
+      console.log("Watch/Unwatched successfully");
+    })
+    .catch((data) => {
+      console.log("Failed watch: ", data.error);
+    });
+};
+
+const openEditProfileModal = (currName, currEmail) => {
   //  Create modal
 };
 
@@ -342,10 +396,6 @@ const showPage = (pageName) => {
     page.classList.add("hide");
   }
   document.getElementById(`page-${pageName}`).classList.remove("hide");
-  if (pageName === "feed") {
-    jobIndex = 0;
-    loadFeed(jobIndex);
-  }
   if (pageName !== "login" && pageName != "register") {
     const myProfileContainers = document.querySelectorAll(
       ".my-profile-container"
@@ -357,6 +407,10 @@ const showPage = (pageName) => {
         .setAttribute("user-id", loggedInUserId);
       container.querySelector("i").setAttribute("user-id", loggedInUserId);
     });
+  }
+  if (pageName === "feed") {
+    jobIndex = 0;
+    loadFeed(jobIndex);
   }
 };
 
