@@ -315,6 +315,88 @@
       </div>
     </div>
 
+    <!-- Watch User Modal Template-->
+    <div
+      class="modal fade"
+      id="modal-watch-user"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false"
+      tabindex="-1"
+      aria-labelledby="modal-watch-user"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="staticBackdropLabel">
+              Watch User
+            </h1>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="input-group mb-3">
+              <span class="input-group-text" id="modal-watch-label"
+                >User's Email:
+              </span>
+              <input
+                id="input-watch-user-email"
+                type="text"
+                class="form-control"
+                placeholder="Enter email to watch"
+                aria-label="User Email"
+                aria-describedby="modal-watch-label"
+              />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button
+              id="btn-watch-user-submit"
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+            >
+              Watch
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Toast template-->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+      <div
+        id="liveToast"
+        class="toast"
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+      >
+        <div class="toast-header">
+          <img src="..." class="rounded me-2" alt="..." />
+          <strong class="me-auto">Notification</strong>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="toast"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="toast-body"></div>
+      </div>
+    </div>
+
     <!-- <footer>
         <p>&copy; lurkforwork.com</p>
     </footer> -->
