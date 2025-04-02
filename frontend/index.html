@@ -159,6 +159,13 @@
         </a>
 
         <h1>Feed</h1>
+        <button
+          id="btn-create-job"
+          type="button"
+          class="btn btn-outline-primary mb-3"
+        >
+          Create Job
+        </button>
         <div id="feed-content" class="list-group"></div>
         <br />
         <nav aria-label="Page navigation">
@@ -368,6 +375,99 @@
               data-bs-dismiss="modal"
             >
               Watch
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Create Job Modal template-->
+    <div
+      class="modal fade"
+      id="modal-create-job"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false"
+      tabindex="-1"
+      aria-labelledby="modal-create-job"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="create-job-label">New Job</h1>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="postJobForm">
+              <!-- Job Title -->
+              <div class="mb-3">
+                <label for="jobTitle" class="form-label">Job Title</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="jobTitle"
+                  required
+                />
+              </div>
+
+              <!-- Job Start Date -->
+              <div class="mb-3">
+                <label for="jobStartDate" class="form-label"
+                  >Start Date (DD/MM/YYYY)</label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="jobStartDate"
+                  placeholder="e.g. 15/08/2024"
+                  required
+                />
+              </div>
+
+              <!-- Job Description -->
+              <div class="mb-3">
+                <label for="jobDescription" class="form-label"
+                  >Job Description</label
+                >
+                <textarea
+                  class="form-control"
+                  id="jobDescription"
+                  rows="3"
+                  required
+                ></textarea>
+              </div>
+
+              <!-- Job Image -->
+              <div class="mb-3">
+                <label for="jobImage" class="form-label">Upload Image</label>
+                <input
+                  type="file"
+                  class="form-control"
+                  id="jobImage"
+                  accept="image/png, image/jpeg"
+                />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+            >
+              Create Job
             </button>
           </div>
         </div>
