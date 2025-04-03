@@ -1,7 +1,7 @@
 /* base styles, feel free to edit */
 html,
 body {
-  margin: 0;
+  margin: 2%;
   padding: 0;
   height: 100%;
   font-family: Arial;
@@ -46,4 +46,54 @@ main {
 .img-thumbnail {
   width: 10%;
   height: 10%;
+}
+
+#user-bio {
+  margin: 20px;
+  text-align: center;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.list-group-item {
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.modal-content {
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+  background-color: #007bff;
+  color: white;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+#comment-text {
+  border-radius: 8px;
+}
+
+.my-profile-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-evenly;
+  background: #007bff;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 10px;
+}
+
+.my-profile-container:hover {
+  background: #0056b3;
+  text-decoration: none;
+  transform: scale(1.05);
 }
