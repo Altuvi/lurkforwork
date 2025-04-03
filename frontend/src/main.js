@@ -441,89 +441,83 @@ const createJob = (job, creatorName) => {
 };
 
 const handleUpdateJob = (job) => {
-  const updateButtons = document.querySelectorAll(".btn-update");
-  updateButtons.forEach((updateBtn) => {
-    updateBtn.addEventListener("click", () => {
-      const jobId = updateBtn.getAttribute("job-id");
+  const updateBtn = document.querySelector(".btn-update");
 
-      document.getElementById("job-label").innerText = "Edit Job";
-      document.getElementById("btn-job-submit").innerText = "Update Job";
+  const jobId = updateBtn.getAttribute("job-id");
 
-      // Pre-populate fields
-      document.getElementById("cj-title").value = job.title;
-      document.getElementById("cj-start-date").value = new Date(
-        job.start
-      ).toLocaleDateString("en-AU");
-      document.getElementById("cj-description").value = job.description;
+  document.getElementById("job-label").innerText = "Edit Job";
+  document.getElementById("btn-job-submit").innerText = "Update Job";
 
-      const editJobModal = new bootstrap.Modal(
-        document.getElementById("modal-job")
-      );
-      editJobModal.show();
+  // Pre-populate fields
+  document.getElementById("cj-title").value = job.title;
+  document.getElementById("cj-start-date").value = new Date(
+    job.start
+  ).toLocaleDateString("en-AU");
+  document.getElementById("cj-description").value = job.description;
 
-      // Event listener for update button
-      document
-        .getElementById("btn-job-submit")
-        .addEventListener("click", () => {
-          const updatedTitle = document.getElementById("cj-title").value;
-          const updatedStartDateInput =
-            document.getElementById("cj-start-date").value;
-          const updatedDescription =
-            document.getElementById("cj-description").value;
-          const updatedImage =
-            document.getElementById("edit-job-image").files[0];
+  const editJobModal = new bootstrap.Modal(
+    document.getElementById("modal-job")
+  );
+  editJobModal.show();
 
-          // Validate input
-          if (!updatedTitle || !updatedStartDateInput || !updatedDescription) {
-            showToast("❌ Please fill in all required fields.");
-            return;
-          }
+  // Event listener for update button
+  document.getElementById("btn-job-submit").addEventListener("click", () => {
+    const updatedTitle = document.getElementById("cj-title").value;
+    const updatedStartDateInput =
+      document.getElementById("cj-start-date").value;
+    const updatedDescription = document.getElementById("cj-description").value;
+    const updatedImage = document.getElementById("cj-image").files[0];
 
-          // Convert DD/MM/YYYY to a Date object
-          const dateParts = updatedStartDateInput.split("/");
-          if (dateParts.length !== 3) {
-            showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
-            return;
-          }
-          const [day, month, year] = dateParts.map(Number);
-          const updatedStartDate = new Date(year, month - 1, day);
+    // Validate input
+    if (!updatedTitle || !updatedStartDateInput || !updatedDescription) {
+      showToast("❌ Please fill in all required fields.");
+      return;
+    }
 
-          // Ensure start date is in future
-          const today = new Date();
-          today.setHours(0, 0, 0, 0);
-          if (updatedStartDate <= today) {
-            showToast("❌ Start date must be in the future.");
-            return;
-          }
+    // Convert DD/MM/YYYY to a Date object
+    const dateParts = updatedStartDateInput.split("/");
+    if (dateParts.length !== 3) {
+      showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
+      return;
+    }
+    const [day, month, year] = dateParts.map(Number);
+    const updatedStartDate = new Date(year, month - 1, day);
 
-          // Convert to full date-time string (ISO format)
-          const fullDateTimeString = startDate.toISOString();
+    // Ensure start date is after posting date
+    const postingDate = new Date(job.createdAt);
+    console.log(postingDate);
+    if (updatedStartDate <= postingDate) {
+      showToast("❌ Start date must be after posting date.");
+      return;
+    }
 
-          const updateJobData = {
-            id: parseInt(jobId),
-            title: updatedTitle,
-            start: updatedStartDate,
-            description: updatedDescription,
-          };
+    // Convert to full date-time string (ISO format)
+    const fullDateTimeString = updatedStartDate.toISOString();
 
-          fileToDataUrl(updatedImage).then((imageUrl) => {
-            updateJobData.image = imageUrl;
+    const updateJobData = {
+      id: parseInt(jobId),
+      title: updatedTitle,
+      start: updatedStartDate,
+      description: updatedDescription,
+    };
 
-            // Send API request
-            updateJob(updateJobData);
-          });
-        });
-    });
+    if (updatedImage) {
+      fileToDataUrl(updatedImage).then((imageUrl) => {
+        updateJobData.image = imageUrl;
+
+        // Send API request
+        updateJob(updateJobData);
+      });
+    } else {
+      updateJob(updateJobData);
+    }
   });
 };
 
 const updateJob = (jobData) => {
   apiCall("job", "PUT", jobData)
-    .then(() => {
+    .then((data) => {
       showToast("✅ Job updated successfully!");
-      bootstrap.Modal.getInstance(
-        document.getElementById("editJobModal")
-      ).hide();
       showPage("feed"); // Reload feed
     })
     .catch((data) => {
@@ -531,8 +525,6 @@ const updateJob = (jobData) => {
       showToast("❌ Failed to update job. Please try again.");
     });
 };
-
-const handleDeleteJob = () => {};
 
 const formatFollowers = (followersNode, followingUsersArray) => {
   if (followingUsersArray.length === 0) {
@@ -763,12 +755,15 @@ const updateCreateJobListener = () => {
       description: description,
     };
 
-    fileToDataUrl(image).then((imageUrl) => {
-      jobData.image = imageUrl;
-
-      // Send job data to API
-      postJob(jobData);
-    });
+    if (!image) {
+      showToast("❌ No image attached. Please try again.");
+      return;
+    } else {
+      fileToDataUrl(image).then((imageUrl) => {
+        jobData.image = imageUrl;
+        postJob(jobData);
+      });
+    }
   });
 };
 
@@ -779,7 +774,7 @@ const postJob = (jobData) => {
 
       // Reset form
       document.getElementById("form-job").reset();
-      bootstrap.Modal.getInstance(document.getElementById("modal-job")).hide();
+      // bootstrap.Modal.getInstance(document.getElementById("modal-job")).hide();
 
       // Load feed again
       showPage("feed");
