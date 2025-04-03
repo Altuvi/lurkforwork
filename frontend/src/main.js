@@ -156,95 +156,83 @@ document.getElementById("pagination").addEventListener("click", (e) => {
   }
 });
 
-const profileEventListeners = () => {
-  document.body.addEventListener("click", (e) => {
-    if (e.target.classList.contains("user-link")) {
-      e.preventDefault();
-      const userId = e.target.getAttribute("user-id");
-      console.log(userId);
+const updateProfile = (userId) => {
+  apiCall(`user?userId=${userId}`, "GET", {}).then((data) => {
+    const userBio = document.getElementById("user-bio");
 
-      apiCall(`user?userId=${userId}`, "GET", {}).then((data) => {
-        const userBio = document.getElementById("user-bio");
+    // Update user name
+    const userNameEl = userBio.querySelector("#profile-user-name");
+    userNameEl.innerText = data.name;
 
-        // Update user name
-        const userNameEl = userBio.querySelector("#profile-user-name");
-        userNameEl.innerText = data.name;
+    // Update user email (Clear & Repopulate)
+    const userEmail = userBio.querySelector("#profile-user-email");
+    while (userEmail.firstChild) {
+      // Clear children
+      userEmail.removeChild(userEmail.firstChild);
+    }
 
-        // Update user email (Clear & Repopulate)
-        const userEmail = userBio.querySelector("#profile-user-email");
-        while (userEmail.firstChild) {
-          // Clear children
-          userEmail.removeChild(userEmail.firstChild);
-        }
+    const emailLabel = document.createElement("strong");
+    emailLabel.textContent = "Email: ";
+    userEmail.appendChild(emailLabel);
+    userEmail.appendChild(document.createTextNode(data.email));
 
-        const emailLabel = document.createElement("strong");
-        emailLabel.textContent = "Email: ";
-        userEmail.appendChild(emailLabel);
-        userEmail.appendChild(document.createTextNode(data.email));
+    // Update user image
+    const userImage = userBio.querySelector("#profile-user-image");
+    userImage.src = data.image;
 
-        // Update user image
-        const userImage = userBio.querySelector("#profile-user-image");
-        userImage.src = data.image;
+    // Update followers section (Ensuring it's cleared before appending)
+    const followersContainer = userBio.querySelector("#profile-user-followers");
+    while (followersContainer.firstChild)
+      followersContainer.removeChild(followersContainer.firstChild);
+    formatFollowers(followersContainer, data.usersWhoWatchMeUserIds);
 
-        // Update followers section (Ensuring it's cleared before appending)
-        const followersContainer = userBio.querySelector(
-          "#profile-user-followers"
-        );
-        while (followersContainer.firstChild)
-          followersContainer.removeChild(followersContainer.firstChild);
-        formatFollowers(followersContainer, data.usersWhoWatchMeUserIds);
+    // Update job section
+    loadJobs(data);
 
-        // Update job section
-        loadJobs(data);
+    // Remove existing Edit Profile button if it exists
+    const existingEditButton = document.getElementById("button-edit-profile");
+    if (existingEditButton) existingEditButton.remove();
 
-        // Remove existing Edit Profile button if it exists
-        const existingEditButton = document.getElementById(
-          "button-edit-profile"
-        );
-        if (existingEditButton) existingEditButton.remove();
+    // Remove existing Watch User button if it exists
+    const existingWatchButton = document.getElementById("btn-watch-user");
+    if (existingWatchButton) existingWatchButton.remove();
 
-        // Remove existing Watch User button if it exists
-        const existingWatchButton = document.getElementById("btn-watch-user");
-        if (existingWatchButton) existingWatchButton.remove();
+    // Check if profile is loggedInUser's profile
+    if (userId === loggedInUserId) {
+      // Create Edit Profile button element
+      const editProfileButton = document.createElement("button");
+      editProfileButton.id = "button-edit-profile";
+      editProfileButton.innerText = "Edit Profile";
+      editProfileButton.classList.add("btn", "btn-primary");
+      userBio.appendChild(editProfileButton);
 
-        // Check if profile is loggedInUser's profile
-        if (userId === loggedInUserId) {
-          // Create Edit Profile button element
-          const editProfileButton = document.createElement("button");
-          editProfileButton.id = "button-edit-profile";
-          editProfileButton.innerText = "Edit Profile";
-          editProfileButton.classList.add("btn", "btn-primary");
-          userBio.appendChild(editProfileButton);
-
-          editProfileButton.addEventListener("click", () => {
-            openEditProfileModal(data.name, data.email);
-          });
-        }
-
-        // Handle watch events on other users' profiles
-        if (userId !== loggedInUserId) {
-          // Create Watch User button element
-          const watchButton = document.createElement("button");
-          watchButton.id = "btn-watch-user";
-          watchButton.classList.add("btn", "btn-primary");
-
-          // If logged-in user is not in other users' followers list set innerText to watch
-
-          if (!data.usersWhoWatchMeUserIds.includes(parseInt(loggedInUserId))) {
-            watchButton.innerText = "Watch";
-          } else {
-            watchButton.innerText = "Unwatch";
-          }
-          userBio.append(watchButton);
-
-          // Event listener for watch/unwatch button
-          watchUserListener(data.email);
-        }
-
-        // Show profile page
-        showPage("profile");
+      editProfileButton.addEventListener("click", () => {
+        openEditProfileModal(data.name, data.email);
       });
     }
+
+    // Handle watch events on other users' profiles
+    if (userId !== loggedInUserId) {
+      // Create Watch User button element
+      const watchButton = document.createElement("button");
+      watchButton.id = "btn-watch-user";
+      watchButton.classList.add("btn", "btn-primary");
+
+      // If logged-in user is not in other users' followers list set innerText to watch
+
+      if (!data.usersWhoWatchMeUserIds.includes(parseInt(loggedInUserId))) {
+        watchButton.innerText = "Watch";
+      } else {
+        watchButton.innerText = "Unwatch";
+      }
+      userBio.append(watchButton);
+
+      // Event listener for watch/unwatch button
+      watchUserListener(data.email);
+    }
+
+    // Show profile page
+    showPage("profile");
   });
 };
 
@@ -270,67 +258,6 @@ const sendWatchUpdate = (email, turnOn) => {
     })
     .catch((data) => {
       console.log("Failed watch: ", data.error);
-    });
-};
-
-const openEditProfileModal = (currName, currEmail) => {
-  //  Create modal
-  let ePModal = new bootstrap.Modal(
-    document.getElementById("modal-edit-profile")
-  );
-
-  document.getElementById("edit-name").value = currName;
-  document.getElementById("edit-email").value = currEmail;
-
-  ePModal.show();
-  updateProfileListenser(currEmail);
-};
-
-const updateProfileListenser = (currEmail) => {
-  document.getElementById("btn-save-changes").addEventListener("click", (e) => {
-    e.preventDefault();
-
-    // Collect form data
-    const name = document.getElementById("edit-name").value;
-    const email = document.getElementById("edit-email").value;
-    const password = document.getElementById("edit-password").value;
-    const image = document.getElementById("edit-image").files[0];
-
-    // Create json object to be parsed
-    const formData = {};
-    formData["name"] = name;
-
-    // Only add to json if email is changed
-    if (email !== currEmail) formData["email"] = email;
-    // Only send if changed
-    if (password) formData["password"] = password;
-    if (image) {
-      fileToDataUrl(image).then((dataUrl) => {
-        formData["image"] = dataUrl;
-
-        // Send API request after image is processed
-        sendUserUpdate(formData);
-      });
-    } else {
-      // If no image, then send immediately
-      console.log(JSON.stringify(formData));
-      sendUserUpdate(formData);
-    }
-  });
-};
-
-const sendUserUpdate = (formData) => {
-  apiCall("user", "PUT", formData)
-    .then(() => {
-      document.getElementById("popupLabel").innerText =
-        "Profile updated successfully!";
-      popupModal.show();
-    })
-    .catch((data) => {
-      document.getElementById("popupLabel").innerText =
-        "Error updating profile";
-      document.querySelector(".modal-body").innerText = data.error;
-      popupModal.show();
     });
 };
 
@@ -440,80 +367,6 @@ const createJob = (job, creatorName) => {
   return newJobItem;
 };
 
-const handleUpdateJob = (job) => {
-  const updateBtn = document.querySelector(".btn-update");
-
-  const jobId = updateBtn.getAttribute("job-id");
-
-  document.getElementById("job-label").innerText = "Edit Job";
-  document.getElementById("btn-job-submit").innerText = "Update Job";
-
-  // Pre-populate fields
-  document.getElementById("cj-title").value = job.title;
-  document.getElementById("cj-start-date").value = new Date(
-    job.start
-  ).toLocaleDateString("en-AU");
-  document.getElementById("cj-description").value = job.description;
-
-  const editJobModal = new bootstrap.Modal(
-    document.getElementById("modal-job")
-  );
-  editJobModal.show();
-
-  // Event listener for update button
-  document.getElementById("btn-job-submit").addEventListener("click", () => {
-    const updatedTitle = document.getElementById("cj-title").value;
-    const updatedStartDateInput =
-      document.getElementById("cj-start-date").value;
-    const updatedDescription = document.getElementById("cj-description").value;
-    const updatedImage = document.getElementById("cj-image").files[0];
-
-    // Validate input
-    if (!updatedTitle || !updatedStartDateInput || !updatedDescription) {
-      showToast("❌ Please fill in all required fields.");
-      return;
-    }
-
-    // Convert DD/MM/YYYY to a Date object
-    const dateParts = updatedStartDateInput.split("/");
-    if (dateParts.length !== 3) {
-      showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
-      return;
-    }
-    const [day, month, year] = dateParts.map(Number);
-    const updatedStartDate = new Date(year, month - 1, day);
-
-    // Ensure start date is after posting date
-    const postingDate = new Date(job.createdAt);
-    console.log(postingDate);
-    if (updatedStartDate <= postingDate) {
-      showToast("❌ Start date must be after posting date.");
-      return;
-    }
-
-    // Convert to full date-time string (ISO format)
-    const fullDateTimeString = updatedStartDate.toISOString();
-
-    const updateJobData = {
-      id: parseInt(jobId),
-      title: updatedTitle,
-      start: updatedStartDate,
-      description: updatedDescription,
-    };
-
-    if (updatedImage) {
-      fileToDataUrl(updatedImage).then((imageUrl) => {
-        updateJobData.image = imageUrl;
-
-        // Send API request
-        updateJob(updateJobData);
-      });
-    } else {
-      updateJob(updateJobData);
-    }
-  });
-};
-
 const updateJob = (jobData) => {
   apiCall("job", "PUT", jobData)
     .then((data) => {
@@ -523,39 +376,6 @@ const updateJob = (jobData) => {
     .catch((data) => {
       console.error("Job Update Error:", data.error);
       showToast("❌ Failed to update job. Please try again.");
-    });
-};
-
-const handleDeleteJob = (job) => {
-  // if (!confirm(`Are you sure you want to delete ${job.title} job?`)) return;
-  const deleteModal = new bootstrap.Modal(document.getElementById("popup"));
-
-  document.getElementById("popupLabel").innerText = "Delete Job";
-  document.querySelector(
-    ".modal-body"
-  ).innerText = `Are you sure you want to delete ${job.title} job?`;
-
-  const deleteBtn = document.createElement("button");
-  deleteBtn.innerText = "Delete";
-  deleteBtn.id = "btn-delete-job-modal";
-  deleteBtn.setAttribute("data-bs-dismiss", "modal");
-  deleteBtn.classList.add("btn", "btn-danger");
-  document.querySelector(".modal-footer").appendChild(deleteBtn);
-
-  deleteModal.show();
-
-  document
-    .getElementById("btn-delete-job-modal")
-    .addEventListener("click", () => {
-      apiCall("job", "DELETE", { id: job.id })
-        .then(() => {
-          showToast("✅ Job deleted successfully!");
-          showPage("feed");
-        })
-        .catch((data) => {
-          console.error("Job Update Error:", data.error);
-          showToast("❌ Failed to delete job.");
-        });
     });
 };
 
@@ -698,15 +518,6 @@ const pageButtonRender = (currjobIndex) => {
   });
 };
 
-const addUserLinkEventListeners = () => {
-  document.querySelectorAll(".user-link").forEach((link) => {
-    link.addEventListener("click", (e) => {
-      // e.preventDefault();
-      let userId = link.getAttribute("user-id");
-    });
-  });
-};
-
 const loadFeed = (currjobIndex) => {
   clearFeed();
 
@@ -722,7 +533,7 @@ const loadFeed = (currjobIndex) => {
 
         let newJobItem = createJob(job, creatorName);
         jobList.appendChild(newJobItem);
-        addUserLinkEventListeners();
+        // addUserLinkEventListeners();
       });
     });
 
@@ -735,68 +546,6 @@ const loadFeed = (currjobIndex) => {
       // handleUpdateJob();
       // handleDeleteJob();
     });
-  });
-};
-
-const createJobListener = () => {
-  document.getElementById("btn-create-job").addEventListener("click", () => {
-    // Create Modal to create job
-    const jobModal = new bootstrap.Modal(document.getElementById("modal-job"));
-    jobModal.show();
-
-    updateCreateJobListener();
-  });
-};
-
-const updateCreateJobListener = () => {
-  document.getElementById("btn-job-submit").addEventListener("click", () => {
-    const title = document.getElementById("cj-title").value;
-    const startDateInput = document.getElementById("cj-start-date").value;
-    const description = document.getElementById("cj-description").value;
-    const image = document.getElementById("cj-image").files[0];
-
-    // Validate inputs
-    if (!title || !startDateInput || !description) {
-      showToast("❌ Please fill in all required fields.");
-      return;
-    }
-
-    // Convert DD/MM/YYYY to a Date object
-    const dateParts = startDateInput.split("/");
-    if (dateParts.length !== 3) {
-      showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
-      return;
-    }
-    const [day, month, year] = dateParts.map(Number);
-    const startDate = new Date(year, month - 1, day);
-
-    // Ensure start date is in future
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (startDate <= today) {
-      showToast("❌ Start date must be in the future.");
-      return;
-    }
-
-    // Convert to full date-time string (ISO format)
-    const fullDateTimeString = startDate.toISOString();
-
-    // Put data in json object
-    const jobData = {
-      title: title,
-      start: fullDateTimeString,
-      description: description,
-    };
-
-    if (!image) {
-      showToast("❌ No image attached. Please try again.");
-      return;
-    } else {
-      fileToDataUrl(image).then((imageUrl) => {
-        jobData.image = imageUrl;
-        postJob(jobData);
-      });
-    }
   });
 };
 
@@ -819,14 +568,19 @@ const postJob = (jobData) => {
 };
 
 const watchBtnListener = () => {
-  document.getElementById("btn-feed-watch").addEventListener("click", () => {
-    const watchModal = new bootstrap.Modal(
-      document.getElementById("modal-watch-user")
-    );
-    watchModal.show();
+  document
+    .getElementById("btn-feed-watch")
+    .addEventListener("click", handleWatchUserBtnClick);
+};
 
-    updateWatchUserListener();
-  });
+const handleWatchUserBtnClick = () => {
+  const watchModalElement = document
+    .getElementById("modal-watch-user")
+    .cloneNode(true);
+  const watchModal = new bootstrap.Modal(watchModalElement);
+  watchModal.show();
+
+  updateWatchUserListener(watchModalElement);
 };
 
 const showToast = (message) => {
@@ -838,15 +592,12 @@ const showToast = (message) => {
   toast.show();
 };
 
-const getEmail = (userId) =>
-  apiCall(`user?userId=${userId}`, "GET", {}).then((data) => data.email);
-
-const updateWatchUserListener = () => {
-  document
-    .getElementById("btn-watch-user-submit")
+const updateWatchUserListener = (watchModalElement) => {
+  watchModalElement
+    .querySelector("#btn-watch-user-submit")
     .addEventListener("click", () => {
-      const watchUserEmail = document.getElementById(
-        "input-watch-user-email"
+      const watchUserEmail = watchModalElement.querySelector(
+        "#input-watch-user-email"
       ).value;
 
       apiCall("user/watch", "PUT", {
