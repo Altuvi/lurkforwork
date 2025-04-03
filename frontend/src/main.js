@@ -98,6 +98,7 @@ Array.from(document.getElementsByClassName("logout")).forEach(
       localStorage.removeItem("lurkforwork_userId");
       token = "";
       loggedInUserId = "";
+      // clearEventListeners();
       showPage("login");
     });
   }
@@ -233,6 +234,19 @@ const updateProfile = (userId) => {
 
     // Show profile page
     showPage("profile");
+  });
+};
+
+const profileEventListeners = () => {
+  document.body.addEventListener("click", (e) => {
+    if (e.target.classList.contains("user-link")) {
+      e.preventDefault();
+      const userId = e.target.getAttribute("user-id");
+      console.log(userId);
+
+      // Add here
+      updateProfile(userId);
+    }
   });
 };
 
