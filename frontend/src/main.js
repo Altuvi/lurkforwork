@@ -367,6 +367,83 @@ const createJob = (job, creatorName) => {
   return newJobItem;
 };
 
+const handleUpdateJob = (job) => {
+  const updateBtn = document.querySelector(".btn-update");
+
+  const jobId = updateBtn.getAttribute("job-id");
+
+  const updateJobItem = document.getElementById("modal-job").cloneNode(true);
+
+  updateJobItem.querySelector("#job-label").innerText = "Edit Job";
+  updateJobItem.querySelector("#btn-job-submit").innerText = "Update Job";
+
+  // Pre-populate fields
+  updateJobItem.querySelector("#cj-title").value = job.title;
+  updateJobItem.querySelector("#cj-start-date").value = new Date(
+    job.start
+  ).toLocaleDateString("en-AU");
+  updateJobItem.querySelector("#cj-description").value = job.description;
+
+  const editJobModal = new bootstrap.Modal(updateJobItem);
+  editJobModal.show();
+
+  // Event listener for update button
+  updateJobItem
+    .querySelector("#btn-job-submit")
+    .addEventListener("click", () => {
+      const updatedTitle = updateJobItem.querySelector("#cj-title").value;
+      const updatedStartDateInput =
+        updateJobItem.querySelector("#cj-start-date").value;
+      const updatedDescription =
+        updateJobItem.querySelector("#cj-description").value;
+      const updatedImage = updateJobItem.querySelector("#cj-image").files[0];
+
+      // Validate input
+      if (!updatedTitle || !updatedStartDateInput || !updatedDescription) {
+        showToast("❌ Please fill in all required fields.");
+        return;
+      }
+
+      // Convert DD/MM/YYYY to a Date object
+      const dateParts = updatedStartDateInput.split("/");
+      if (dateParts.length !== 3) {
+        showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
+        return;
+      }
+      const [day, month, year] = dateParts.map(Number);
+      const updatedStartDate = new Date(year, month - 1, day);
+
+      // Ensure start date is after posting date
+      const postingDate = new Date(job.createdAt);
+      console.log(postingDate);
+      if (updatedStartDate <= postingDate) {
+        showToast("❌ Start date must be after posting date.");
+        return;
+      }
+
+      // Convert to full date-time string (ISO format)
+      const fullDateTimeString = updatedStartDate.toISOString();
+
+      const updateJobData = {
+        id: parseInt(jobId),
+        title: updatedTitle,
+        start: fullDateTimeString,
+        description: updatedDescription,
+      };
+
+      if (updatedImage) {
+        fileToDataUrl(updatedImage).then((imageUrl) => {
+          updateJobData.image = imageUrl;
+
+          // Send API request
+          updateJob(updateJobData);
+        });
+      } else {
+        updateJob(updateJobData);
+      }
+    });
+};
+
 const updateJob = (jobData) => {
   apiCall("job", "PUT", jobData)
     .then((data) => {
@@ -374,6 +451,7 @@ const updateJob = (jobData) => {
       showPage("feed"); // Reload feed
     })
     .catch((data) => {
+      console.log(data);
       console.error("Job Update Error:", data.error);
       showToast("❌ Failed to update job. Please try again.");
     });
