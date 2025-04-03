@@ -19,7 +19,8 @@ main {
   display: none;
 }
 
-#page-feed {
+#page-feed,
+#page-profile {
   position: relative;
 }
 
@@ -49,7 +50,7 @@ main {
 }
 
 #user-bio {
-  margin: 20px;
+  margin: 70px 20px 20px 20px;
   text-align: center;
   padding: 20px;
   background: white;
@@ -96,4 +97,12 @@ main {
   background: #0056b3;
   text-decoration: none;
   transform: scale(1.05);
+}
+
+#profile-user-image {
+  width: 10%;
+  height: 10%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ddd;
 }

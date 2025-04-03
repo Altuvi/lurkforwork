@@ -236,6 +236,10 @@ const updateProfile = (userId) => {
   });
 };
 
+document.getElementById("btn-back-to-feed").addEventListener("click", () => {
+  showPage("feed");
+});
+
 const profileEventListeners = () => {
   document.body.addEventListener("click", (e) => {
     if (e.target.classList.contains("user-link")) {
