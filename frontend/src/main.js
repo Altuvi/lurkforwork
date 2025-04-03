@@ -379,6 +379,39 @@ const updateJob = (jobData) => {
     });
 };
 
+const handleDeleteJob = (job) => {
+  // if (!confirm(`Are you sure you want to delete ${job.title} job?`)) return;
+  let deleteModalElement = document.getElementById("popup").cloneNode(true);
+  deleteModalElement.querySelector("#popupLabel").innerText = "Delete Job";
+  deleteModalElement.querySelector(
+    ".modal-body"
+  ).innerText = `Are you sure you want to delete ${job.title} job?`;
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.innerText = "Delete";
+  deleteBtn.id = "btn-delete-job-modal";
+  deleteBtn.setAttribute("data-bs-dismiss", "modal");
+  deleteBtn.classList.add("btn", "btn-danger");
+  deleteModalElement.querySelector(".modal-footer").appendChild(deleteBtn);
+
+  const deleteModal = new bootstrap.Modal(deleteModalElement);
+  deleteModal.show();
+
+  deleteModalElement
+    .querySelector("#btn-delete-job-modal")
+    .addEventListener("click", () => {
+      apiCall("job", "DELETE", { id: job.id })
+        .then(() => {
+          showToast("✅ Job deleted successfully!");
+          showPage("feed");
+        })
+        .catch((data) => {
+          console.error("Job Update Error:", data.error);
+          showToast("❌ Failed to delete job.");
+        });
+    });
+};
+
 const formatFollowers = (followersNode, followingUsersArray) => {
   if (followingUsersArray.length === 0) {
     followersNode.innerText = "0 followers";
@@ -436,6 +469,8 @@ const showPage = (pageName) => {
         .setAttribute("user-id", loggedInUserId);
       container.querySelector("i").setAttribute("user-id", loggedInUserId);
     });
+    const logoutBtn = document.getElementById("btn-logout");
+    logoutBtn.setAttribute("logout-from", pageName);
   }
   if (pageName === "feed") {
     jobIndex = 0;
