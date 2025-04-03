@@ -261,6 +261,77 @@ const sendWatchUpdate = (email, turnOn) => {
     });
 };
 
+const openEditProfileModal = (currName, currEmail) => {
+  //  Create modal
+  let ePModalElement = document
+    .getElementById("modal-edit-profile")
+    .cloneNode(true);
+  let ePModal = new bootstrap.Modal(ePModalElement);
+
+  ePModalElement.querySelector("#edit-name").value = currName;
+  ePModalElement.querySelector("#edit-email").value = currEmail;
+
+  ePModal.show();
+  updateProfileListenser(currEmail, ePModalElement);
+};
+
+const updateProfileListenser = (currEmail, ePModalElement) => {
+  ePModalElement
+    .querySelector("#btn-save-changes")
+    .addEventListener("click", (e) => {
+      e.preventDefault();
+
+      // Collect form data
+      const name = ePModalElement.querySelector("#edit-name").value;
+      const email = ePModalElement.querySelector("#edit-email").value;
+      const password = ePModalElement.querySelector("#edit-password").value;
+      const image = ePModalElement.querySelector("#edit-image").files[0];
+
+      // Create json object to be parsed
+      const formData = {};
+      formData["name"] = name;
+
+      // Only add to json if email is changed
+      if (email !== currEmail) formData["email"] = email;
+      // Only send if changed
+      if (password) formData["password"] = password;
+      if (image) {
+        fileToDataUrl(image).then((dataUrl) => {
+          formData["image"] = dataUrl;
+
+          // Send API request after image is processed
+          sendUserUpdate(formData).then(() => {
+            updateProfile(loggedInUserId);
+          });
+        });
+      } else {
+        // If no image, then send immediately
+        sendUserUpdate(formData).then(() => {
+          updateProfile(loggedInUserId);
+        });
+      }
+    });
+};
+
+const sendUserUpdate = (formData) => {
+  return apiCall("user", "PUT", formData)
+    .then(() => {
+      let ePSuccessModal = document.getElementById("popup").cloneNode(true);
+      ePSuccessModal.querySelector("#popupLabel").innerText =
+        "Profile updated successfully!";
+      const modalEP = new bootstrap.Modal(ePSuccessModal);
+      modalEP.show();
+    })
+    .catch((data) => {
+      let ePFailModal = document.getElementById("popup").cloneNode(true);
+      ePFailModal.querySelector("#popupLabel").innerText =
+        "Error updating profile";
+      ePFailModal.querySelector(".modal-body").innerText = data.error;
+      const modalEP = new bootstrap.Modal(ePFailModal);
+      modalEP.show();
+    });
+};
+
 const clearJobs = () => {
   const jobList = document.getElementById("user-jobs");
   while (jobList.firstChild) {
@@ -347,6 +418,7 @@ const createJob = (job, creatorName) => {
       "btn-update"
     );
     updateButton.addEventListener("click", () => handleUpdateJob(job));
+    updateButton.removeEventListener("click", () => handleUpdateJob(job));
 
     // Create Delete button
     const deleteButton = document.createElement("button");
