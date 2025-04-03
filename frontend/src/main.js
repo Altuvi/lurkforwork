@@ -526,6 +526,39 @@ const updateJob = (jobData) => {
     });
 };
 
+const handleDeleteJob = (job) => {
+  // if (!confirm(`Are you sure you want to delete ${job.title} job?`)) return;
+  const deleteModal = new bootstrap.Modal(document.getElementById("popup"));
+
+  document.getElementById("popupLabel").innerText = "Delete Job";
+  document.querySelector(
+    ".modal-body"
+  ).innerText = `Are you sure you want to delete ${job.title} job?`;
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.innerText = "Delete";
+  deleteBtn.id = "btn-delete-job-modal";
+  deleteBtn.setAttribute("data-bs-dismiss", "modal");
+  deleteBtn.classList.add("btn", "btn-danger");
+  document.querySelector(".modal-footer").appendChild(deleteBtn);
+
+  deleteModal.show();
+
+  document
+    .getElementById("btn-delete-job-modal")
+    .addEventListener("click", () => {
+      apiCall("job", "DELETE", { id: job.id })
+        .then(() => {
+          showToast("✅ Job deleted successfully!");
+          showPage("feed");
+        })
+        .catch((data) => {
+          console.error("Job Update Error:", data.error);
+          showToast("❌ Failed to delete job.");
+        });
+    });
+};
+
 const formatFollowers = (followersNode, followingUsersArray) => {
   if (followingUsersArray.length === 0) {
     followersNode.innerText = "0 followers";
