@@ -109,7 +109,6 @@ const likeJobButton = (e) => {
     e.preventDefault();
     let target = e.target;
     const jobElement = target.closest("div");
-    console.log(jobElement);
     const jobId = jobElement.id;
     // console.log(jobId);
 
@@ -119,8 +118,8 @@ const likeJobButton = (e) => {
       turnon: true,
     }).then(
       (data) => {
-        console.log("Like added");
-        // showPage("feed");
+        showToast("✅ Liked job!");
+        showPage("feed");
       },
       (data) => {
         console.log(data.error);
@@ -410,6 +409,14 @@ const createJob = (job, creatorName) => {
   jobImage.setAttribute("src", job.image);
   jobImage.setAttribute("alt", `${creatorName} logo`);
 
+  // Create add comment button to each job item
+  const addCommentBtn = document.createElement("button");
+  addCommentBtn.id = "btn-add-comment";
+  addCommentBtn.innerText = "Add comment";
+  addCommentBtn.classList.add("btn", "btn-primary");
+  newJobItem.appendChild(addCommentBtn);
+  addCommentBtn.addEventListener("click", () => handleAddComment(job));
+
   // If job is created by logged-in user, create update button
   if (job.creatorId === parseInt(loggedInUserId)) {
     const actionContainer = document.createElement("div");
@@ -451,6 +458,42 @@ const createJob = (job, creatorName) => {
   newJobItem.style.display = "block";
 
   return newJobItem;
+};
+
+const handleAddComment = (job) => {
+  const commentModalElement = document
+    .getElementById("modal-comment")
+    .cloneNode(true);
+  const commentModal = new bootstrap.Modal(commentModalElement);
+  commentModal.show();
+
+  const postCommentBtn = commentModalElement.querySelector("#btn-post-comment");
+
+  // Add event listener for post comment button on modal
+  postCommentBtn.addEventListener("click", () =>
+    postComment(job, commentModalElement)
+  );
+};
+
+const postComment = (job, commentModalElement) => {
+  const commentText = commentModalElement
+    .querySelector("#comment-text")
+    .value.trim();
+
+  if (!commentText) {
+    showToast("❌ Comment cannot be empty.");
+    return;
+  }
+
+  apiCall("job/comment", "POST", { id: job.id, comment: commentText })
+    .then(() => {
+      showToast("✅ Comment posted successfully!");
+      showPage("feed");
+    })
+    .catch((data) => {
+      console.log("Comment Error: ", data.error);
+      showToast("❌ Failed to post comment. Please try again.");
+    });
 };
 
 const handleUpdateJob = (job) => {
