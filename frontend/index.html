@@ -33,20 +33,20 @@
         </nav>
     </header> -->
     <main role="main">
-      <!-- Error Popup Modal -->
+      <!-- Simple Popup Modal Template -->
       <div
         class="modal fade"
-        id="popupError"
+        id="popup"
         data-bs-backdrop="static"
         data-bs-keyboard="false"
         tabindex="-1"
-        aria-labelledby="errorLabel"
+        aria-labelledby="popup"
         aria-hidden="true"
       >
         <div class="modal-dialog">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5" id="errorLabel">Register Error</h1>
+              <h1 class="modal-title fs-5" id="popupLabel"></h1>
               <button
                 type="button"
                 class="btn-close"
@@ -54,7 +54,7 @@
                 aria-label="Close"
               ></button>
             </div>
-            <div class="modal-body">Invalid email or password.</div>
+            <div class="modal-body"></div>
             <div class="modal-footer">
               <button
                 type="button"
@@ -70,23 +70,25 @@
       <div id="page-login" class="page hide">
         <h1>Login</h1>
         <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-email">Email</span>
+          <span class="input-group-text" id="login-email-label">Email</span>
           <input
             type="text"
             class="form-control"
             placeholder="hayden@gmail.com"
             aria-label="Email"
-            aria-describedby="basic-email"
+            aria-describedby="login-email"
             id="login-email"
           />
         </div>
         <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-password1">Password</span>
+          <span class="input-group-text" id="login-password-label"
+            >Password</span
+          >
           <input
             type="password"
             class="form-control"
             aria-label="Password"
-            aria-describedby="basic-password1"
+            aria-describedby="login-password"
             id="login-password"
           />
         </div>
@@ -98,13 +100,13 @@
       <div id="page-register" class="page hide">
         <h1>Register</h1>
         <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-email">Email</span>
+          <span class="input-group-text" id="register-email">Email</span>
           <input
             type="text"
             class="form-control"
             placeholder="clement@gmail.com"
             aria-label="Email"
-            aria-describedby="basic-email"
+            aria-describedby="profile-email"
             id="register-email"
           />
         </div>
@@ -120,17 +122,17 @@
           />
         </div>
         <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-password1">Password</span>
+          <span class="input-group-text" id="register-password1">Password</span>
           <input
             type="password"
             class="form-control"
             aria-label="Password"
-            aria-describedby="basic-password1"
+            aria-describedby="profile-password1"
             id="register-password"
           />
         </div>
         <div class="input-group mb-3">
-          <span class="input-group-text" id="basic-password2"
+          <span class="input-group-text" id="register-password2"
             >Confirm Password</span
           >
           <input
@@ -147,9 +149,25 @@
         <a internal-link="login" href="#"><p>(Login instead)</p></a>
       </div>
       <div id="page-feed" class="page hide">
-        <button class="btn btn-primary" id="btn-logout">Logout</button>
+        <button class="btn btn-danger logout" id="btn-logout">Logout</button>
+
+        <button id="btn-feed-watch" class="btn btn-primary">Watch User</button>
+
+        <a class="my-profile-container user-link" href="#">
+          <span class="profile-text user-link">My Profile</span>
+          <i class="bi bi-person-circle user-link"></i>
+        </a>
+
         <h1>Feed</h1>
+        <button
+          id="btn-create-job"
+          type="button"
+          class="btn btn-outline-primary mb-3"
+        >
+          Create Job
+        </button>
         <div id="feed-content" class="list-group"></div>
+        <br />
         <nav aria-label="Page navigation">
           <ul id="pagination" class="pagination justify-content-end">
             <li id="page-prev" class="page-item">
@@ -162,6 +180,20 @@
           </ul>
         </nav>
       </div>
+      <div id="page-profile" class="page hide">
+        <button class="btn btn-danger logout" id="btn-logout">Logout</button>
+        <a class="my-profile-container user-link" href="#">
+          <span class="profile-text user-link">My Profile</span>
+          <i class="bi bi-person-circle user-link"></i>
+        </a>
+        <div id="user-bio">
+          <img id="profile-user-image" src="" alt="Profile Picture" />
+          <h2 id="profile-user-name"></h2>
+          <p id="profile-user-email"></p>
+          <p id="profile-user-followers"></p>
+        </div>
+        <div id="user-jobs" class="job-container list-group"></div>
+      </div>
     </main>
 
     <!-- job-item-template -->
@@ -170,7 +202,6 @@
       href="#"
       class="list-group-item list-group-item-action hide"
     >
-      <p id="job-id" class="d-none">Job ID</p>
       <div class="d-flex w-100 justify-content-between">
         <h5 id="job-title">Job Title</h5>
         <img id="job-image" class="img-thumbnail" src="" alt="" />
@@ -191,10 +222,280 @@
         <small id="job-num-likes">Likes</small>
         <small id="job-num-comments">Comments</small>
       </div>
-      <p id="job-user-likes" class="fw-bold d-inline"></p>
+      <p id="job-user-likes" class="d-inline"></p>
       <br />
       <p class="fw-bold d-inline">Comments:</p>
       <div id="job-user-comments"></div>
+    </div>
+
+    <!-- Edit Profile Modal Template-->
+    <div
+      class="modal fade"
+      id="modal-edit-profile"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false"
+      tabindex="-1"
+      aria-labelledby="modal-edit-profile"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="staticBackdropLabel">
+              Modal title
+            </h1>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form action="" id="form-edit-profile">
+              <div class="mb-3">
+                <label for="edit-name" class="form-label">Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="edit-name"
+                  required
+                />
+              </div>
+
+              <!-- Email -->
+              <div class="mb-3">
+                <label for="edit-email" class="form-label">Email</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="edit-email"
+                  required
+                />
+              </div>
+
+              <!-- Password -->
+              <div class="mb-3">
+                <label for="edit-password" class="form-label"
+                  >New Password</label
+                >
+                <input
+                  type="password"
+                  class="form-control"
+                  id="edit-password"
+                />
+                <small class="text-muted"
+                  >Leave blank to keep current password.</small
+                >
+              </div>
+
+              <!-- Image Upload -->
+              <div class="mb-3">
+                <label for="edit-image" class="form-label">Profile Image</label>
+                <input
+                  type="file"
+                  class="form-control"
+                  id="edit-image"
+                  accept="image/*"
+                />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button
+              id="btn-save-changes"
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+            >
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Watch User Modal Template-->
+    <div
+      class="modal fade"
+      id="modal-watch-user"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false"
+      tabindex="-1"
+      aria-labelledby="modal-watch-user"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="staticBackdropLabel">
+              Watch User
+            </h1>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="input-group mb-3">
+              <span class="input-group-text" id="modal-watch-label"
+                >User's Email:
+              </span>
+              <input
+                id="input-watch-user-email"
+                type="text"
+                class="form-control"
+                placeholder="Enter email to watch"
+                aria-label="User Email"
+                aria-describedby="modal-watch-label"
+              />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button
+              id="btn-watch-user-submit"
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+            >
+              Watch
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Create Job Modal template-->
+    <div
+      class="modal fade"
+      id="modal-job"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false"
+      tabindex="-1"
+      aria-labelledby="modal-job"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="job-label">New Job</h1>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="form-job">
+              <!-- Job Title -->
+              <div class="mb-3">
+                <label for="cj-title" class="form-label">Job Title</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="cj-title"
+                  required
+                />
+              </div>
+
+              <!-- Job Start Date -->
+              <div class="mb-3">
+                <label for="cj-start-date" class="form-label"
+                  >Start Date (DD/MM/YYYY)</label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="cj-start-date"
+                  placeholder="e.g. 15/08/2026"
+                  required
+                />
+              </div>
+
+              <!-- Job Description -->
+              <div class="mb-3">
+                <label for="cj-description" class="form-label"
+                  >Job Description</label
+                >
+                <textarea
+                  class="form-control"
+                  id="cj-description"
+                  rows="3"
+                  required
+                ></textarea>
+              </div>
+
+              <!-- Job Image -->
+              <div class="mb-3">
+                <label for="cj-image" class="form-label">Upload Image</label>
+                <input
+                  type="file"
+                  class="form-control"
+                  id="cj-image"
+                  accept="image/png, image/jpeg"
+                  required
+                />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button
+              id="btn-job-submit"
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+            >
+              Create Job
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Toast template-->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+      <div
+        id="liveToast"
+        class="toast"
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+      >
+        <div class="toast-header">
+          <strong class="me-auto">Notification</strong>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="toast"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="toast-body"></div>
+      </div>
     </div>
 
     <!-- <footer>

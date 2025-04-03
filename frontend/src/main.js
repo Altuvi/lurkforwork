@@ -3,23 +3,10 @@ import { BACKEND_PORT } from "./config.js";
 import { fileToDataUrl } from "./helpers.js";
 
 let token = localStorage.getItem("lurkforwork_token");
-let currentPage = 1;
 let jobIndex = 0;
-const errorPopup = new bootstrap.Modal(document.getElementById("popupError"));
-window.addEventListener("hashchange", handleRouteChange);
+const popupModal = new bootstrap.Modal(document.getElementById("popup"));
+let loggedInUserId = localStorage.getItem("lurkforwork_userId");
 
-function handleRouteChange() {
-  const route = window.location.hash.substring(1);
-  // switch (route) {
-  //   case "login":
-  //     renderLogin();
-  //   case "feed":
-  //     loadFeed();
-  //   case "profile":
-  //     loadProfile();
-  // }
-  console.log(route);
-}
 function apiCall(path, method, data) {
   return new Promise((resolve, reject) => {
     fetch(`http://localhost:5005/${path}`, {
@@ -51,9 +38,9 @@ document.getElementById("btn-register").addEventListener("click", () => {
 
   if (password !== passwordConfirm) {
     // Show password error popup
-    document.getElementById("errorLabel").innerText = "Register Error";
+    document.getElementById("popupLabel").innerText = "Register Error";
     document.querySelector(".modal-body").innerText = "Passwords do not match";
-    errorPopup.show();
+    popupModal.show();
     return;
   }
 
@@ -65,13 +52,16 @@ document.getElementById("btn-register").addEventListener("click", () => {
     (data) => {
       localStorage.setItem("lurkforwork_token", data.token);
       token = localStorage.getItem("lurkforwork_token");
+      localStorage.setItem("lurkforwork_userId", data.userId);
+      loggedInUserId = localStorage.getItem("lurkforwork_userId");
+
       showPage("feed");
     },
     // Show register error popup
     (data) => {
-      document.getElementById("errorLabel").innerText = "Register Error";
+      document.getElementById("popupLabel").innerText = "Register Error";
       document.querySelector(".modal-body").innerText = data.error;
-      errorPopup.show();
+      popupModal.show();
     }
   );
 });
@@ -87,30 +77,39 @@ document.getElementById("btn-login").addEventListener("click", () => {
     (data) => {
       localStorage.setItem("lurkforwork_token", data.token);
       token = localStorage.getItem("lurkforwork_token");
+      localStorage.setItem("lurkforwork_userId", data.userId);
+      loggedInUserId = localStorage.getItem("lurkforwork_userId");
+
       showPage("feed");
     },
     // Login failed, show popup
     (data) => {
-      document.getElementById("errorLabel").innerText = "Login Error";
+      document.getElementById("popupLabel").innerText = "Login Error";
       document.querySelector(".modal-body").innerText = data.error;
-      errorPopup.show();
+      popupModal.show();
     }
   );
 });
 
-document.getElementById("btn-logout").addEventListener("click", () => {
-  localStorage.removeItem("lurkforwork_token");
-  token = "";
-  showPage("login");
-});
+Array.from(document.getElementsByClassName("logout")).forEach(
+  (logoutButton) => {
+    logoutButton.addEventListener("click", () => {
+      localStorage.removeItem("lurkforwork_token");
+      localStorage.removeItem("lurkforwork_userId");
+      token = "";
+      loggedInUserId = "";
+      showPage("login");
+    });
+  }
+);
 
-// Like button
-document.getElementById("feed-content").addEventListener("click", (e) => {
+const likeJobButton = (e) => {
   if (e.target.matches("#btn-like")) {
     e.preventDefault();
     let target = e.target;
     const jobElement = target.closest("div");
-    const jobId = parseInt(jobElement.querySelector("#job-id").innerText);
+    console.log(jobElement);
+    const jobId = jobElement.id;
     // console.log(jobId);
 
     // trigger a api request (PUT /job/like)
@@ -120,12 +119,23 @@ document.getElementById("feed-content").addEventListener("click", (e) => {
     }).then(
       (data) => {
         console.log("Like added");
+        // showPage("feed");
       },
       (data) => {
         console.log(data.error);
       }
     );
   }
+};
+
+// Like button for feed page
+document.getElementById("feed-content").addEventListener("click", (e) => {
+  likeJobButton(e);
+});
+
+// Like button for profile page
+document.getElementById("page-profile").addEventListener("click", (e) => {
+  likeJobButton(e);
 });
 
 document.getElementById("pagination").addEventListener("click", (e) => {
@@ -146,12 +156,442 @@ document.getElementById("pagination").addEventListener("click", (e) => {
   }
 });
 
+const profileEventListeners = () => {
+  document.body.addEventListener("click", (e) => {
+    if (e.target.classList.contains("user-link")) {
+      e.preventDefault();
+      const userId = e.target.getAttribute("user-id");
+      console.log(userId);
+
+      apiCall(`user?userId=${userId}`, "GET", {}).then((data) => {
+        const userBio = document.getElementById("user-bio");
+
+        // Update user name
+        const userNameEl = userBio.querySelector("#profile-user-name");
+        userNameEl.innerText = data.name;
+
+        // Update user email (Clear & Repopulate)
+        const userEmail = userBio.querySelector("#profile-user-email");
+        while (userEmail.firstChild) {
+          // Clear children
+          userEmail.removeChild(userEmail.firstChild);
+        }
+
+        const emailLabel = document.createElement("strong");
+        emailLabel.textContent = "Email: ";
+        userEmail.appendChild(emailLabel);
+        userEmail.appendChild(document.createTextNode(data.email));
+
+        // Update user image
+        const userImage = userBio.querySelector("#profile-user-image");
+        userImage.src = data.image;
+
+        // Update followers section (Ensuring it's cleared before appending)
+        const followersContainer = userBio.querySelector(
+          "#profile-user-followers"
+        );
+        while (followersContainer.firstChild)
+          followersContainer.removeChild(followersContainer.firstChild);
+        formatFollowers(followersContainer, data.usersWhoWatchMeUserIds);
+
+        // Update job section
+        loadJobs(data);
+
+        // Remove existing Edit Profile button if it exists
+        const existingEditButton = document.getElementById(
+          "button-edit-profile"
+        );
+        if (existingEditButton) existingEditButton.remove();
+
+        // Remove existing Watch User button if it exists
+        const existingWatchButton = document.getElementById("btn-watch-user");
+        if (existingWatchButton) existingWatchButton.remove();
+
+        // Check if profile is loggedInUser's profile
+        if (userId === loggedInUserId) {
+          // Create Edit Profile button element
+          const editProfileButton = document.createElement("button");
+          editProfileButton.id = "button-edit-profile";
+          editProfileButton.innerText = "Edit Profile";
+          editProfileButton.classList.add("btn", "btn-primary");
+          userBio.appendChild(editProfileButton);
+
+          editProfileButton.addEventListener("click", () => {
+            openEditProfileModal(data.name, data.email);
+          });
+        }
+
+        // Handle watch events on other users' profiles
+        if (userId !== loggedInUserId) {
+          // Create Watch User button element
+          const watchButton = document.createElement("button");
+          watchButton.id = "btn-watch-user";
+          watchButton.classList.add("btn", "btn-primary");
+
+          // If logged-in user is not in other users' followers list set innerText to watch
+
+          if (!data.usersWhoWatchMeUserIds.includes(parseInt(loggedInUserId))) {
+            watchButton.innerText = "Watch";
+          } else {
+            watchButton.innerText = "Unwatch";
+          }
+          userBio.append(watchButton);
+
+          // Event listener for watch/unwatch button
+          watchUserListener(data.email);
+        }
+
+        // Show profile page
+        showPage("profile");
+      });
+    }
+  });
+};
+
+const watchUserListener = (email) => {
+  const watchButton = document.getElementById("btn-watch-user");
+  let turnOn = true;
+  watchButton.addEventListener("click", () => {
+    if (watchButton.innerText === "Watch") {
+      watchButton.innerText = "Unwatch";
+      sendWatchUpdate(email, turnOn);
+    } else {
+      watchButton.innerText = "Watch";
+      turnOn = false;
+      sendWatchUpdate(email, turnOn);
+    }
+  });
+};
+
+const sendWatchUpdate = (email, turnOn) => {
+  apiCall("user/watch", "PUT", { email: email, turnon: turnOn })
+    .then(() => {
+      console.log("Watch/Unwatched successfully");
+    })
+    .catch((data) => {
+      console.log("Failed watch: ", data.error);
+    });
+};
+
+const openEditProfileModal = (currName, currEmail) => {
+  //  Create modal
+  let ePModal = new bootstrap.Modal(
+    document.getElementById("modal-edit-profile")
+  );
+
+  document.getElementById("edit-name").value = currName;
+  document.getElementById("edit-email").value = currEmail;
+
+  ePModal.show();
+  updateProfileListenser(currEmail);
+};
+
+const updateProfileListenser = (currEmail) => {
+  document.getElementById("btn-save-changes").addEventListener("click", (e) => {
+    e.preventDefault();
+
+    // Collect form data
+    const name = document.getElementById("edit-name").value;
+    const email = document.getElementById("edit-email").value;
+    const password = document.getElementById("edit-password").value;
+    const image = document.getElementById("edit-image").files[0];
+
+    // Create json object to be parsed
+    const formData = {};
+    formData["name"] = name;
+
+    // Only add to json if email is changed
+    if (email !== currEmail) formData["email"] = email;
+    // Only send if changed
+    if (password) formData["password"] = password;
+    if (image) {
+      fileToDataUrl(image).then((dataUrl) => {
+        formData["image"] = dataUrl;
+
+        // Send API request after image is processed
+        sendUserUpdate(formData);
+      });
+    } else {
+      // If no image, then send immediately
+      console.log(JSON.stringify(formData));
+      sendUserUpdate(formData);
+    }
+  });
+};
+
+const sendUserUpdate = (formData) => {
+  apiCall("user", "PUT", formData)
+    .then(() => {
+      document.getElementById("popupLabel").innerText =
+        "Profile updated successfully!";
+      popupModal.show();
+    })
+    .catch((data) => {
+      document.getElementById("popupLabel").innerText =
+        "Error updating profile";
+      document.querySelector(".modal-body").innerText = data.error;
+      popupModal.show();
+    });
+};
+
+const clearJobs = () => {
+  const jobList = document.getElementById("user-jobs");
+  while (jobList.firstChild) {
+    jobList.removeChild(jobList.firstChild);
+  }
+};
+
+const loadJobs = (userInfo) => {
+  clearJobs();
+
+  const userJobs = userInfo.jobs;
+  const jobContainer = document.getElementById("user-jobs");
+  const jobItem = document.getElementById("job-item-template");
+
+  userJobs.forEach((job) => {
+    let newJobItem = createJob(job, userInfo.name);
+    jobContainer.appendChild(newJobItem);
+  });
+};
+
+const createJob = (job, creatorName) => {
+  // Create job item
+  const jobItem = document.getElementById("job-item-template");
+  let newJobItem = jobItem.cloneNode(true);
+
+  // format date of createdAt
+  const postingDate = getJobDate(job.createdAt);
+
+  // format starting date
+  const startingDate = new Date(Date.parse(job.start)).toLocaleDateString(
+    "en-AU"
+  );
+
+  // format like and comments
+
+  const numLikes = job.likes.length;
+  const numComments = job.comments.length;
+
+  formatLikes(job.likes, newJobItem);
+
+  const numLikesOutput = `${numLikes} Like${numLikes !== 1 ? "s" : ""}`;
+  const numCommentsOutput = `${numComments} Comment${
+    numComments !== 1 ? "s" : ""
+  }`;
+
+  formatComments(job.comments, newJobItem);
+
+  // Update job item content
+  newJobItem.id = job.id;
+  newJobItem.querySelector("#job-title").innerText = job.title;
+  newJobItem.querySelector("#job-posting-date").innerText = postingDate;
+  newJobItem.querySelector("#job-creator").innerText = creatorName;
+  newJobItem
+    .querySelector("#job-creator")
+    .setAttribute("user-id", job.creatorId);
+  newJobItem.querySelector("#job-start-date").innerText = startingDate;
+  newJobItem.querySelector("#job-description").innerText = job.description;
+  newJobItem.querySelector("#job-num-likes").innerText = numLikesOutput;
+  newJobItem.querySelector("#job-num-comments").innerText = numCommentsOutput;
+
+  const jobImage = newJobItem.querySelector("#job-image");
+  jobImage.setAttribute("src", job.image);
+  jobImage.setAttribute("alt", `${creatorName} logo`);
+
+  // If job is created by logged-in user, create update button
+  if (job.creatorId === parseInt(loggedInUserId)) {
+    const actionContainer = document.createElement("div");
+    actionContainer.classList.add(
+      "job-actions",
+      "d-flex",
+      "justify-content-end",
+      "mt-3"
+    );
+
+    // Create Update button
+    const updateButton = document.createElement("button");
+    updateButton.innerText = "Update";
+    updateButton.setAttribute("job-id", job.id);
+    updateButton.classList.add(
+      "btn",
+      "btn-warning",
+      "btn-sm",
+      "me-2",
+      "btn-update"
+    );
+    updateButton.addEventListener("click", () => handleUpdateJob(job));
+
+    // Create Delete button
+    const deleteButton = document.createElement("button");
+    deleteButton.innerText = "Delete";
+    deleteButton.setAttribute("job-id", job.id);
+    deleteButton.classList.add("btn", "btn-danger", "btn-sm", "btn-delete");
+    deleteButton.addEventListener("click", () => handleDeleteJob(job));
+
+    // Append buttons
+    actionContainer.appendChild(updateButton);
+    actionContainer.appendChild(deleteButton);
+    newJobItem.appendChild(actionContainer);
+  }
+
+  // Make new job item visible
+  newJobItem.style.display = "block";
+
+  return newJobItem;
+};
+
+const handleUpdateJob = (job) => {
+  const updateButtons = document.querySelectorAll(".btn-update");
+  updateButtons.forEach((updateBtn) => {
+    updateBtn.addEventListener("click", () => {
+      const jobId = updateBtn.getAttribute("job-id");
+
+      document.getElementById("job-label").innerText = "Edit Job";
+      document.getElementById("btn-job-submit").innerText = "Update Job";
+
+      // Pre-populate fields
+      document.getElementById("cj-title").value = job.title;
+      document.getElementById("cj-start-date").value = new Date(
+        job.start
+      ).toLocaleDateString("en-AU");
+      document.getElementById("cj-description").value = job.description;
+
+      const editJobModal = new bootstrap.Modal(
+        document.getElementById("modal-job")
+      );
+      editJobModal.show();
+
+      // Event listener for update button
+      document
+        .getElementById("btn-job-submit")
+        .addEventListener("click", () => {
+          const updatedTitle = document.getElementById("cj-title").value;
+          const updatedStartDateInput =
+            document.getElementById("cj-start-date").value;
+          const updatedDescription =
+            document.getElementById("cj-description").value;
+          const updatedImage =
+            document.getElementById("edit-job-image").files[0];
+
+          // Validate input
+          if (!updatedTitle || !updatedStartDateInput || !updatedDescription) {
+            showToast("❌ Please fill in all required fields.");
+            return;
+          }
+
+          // Convert DD/MM/YYYY to a Date object
+          const dateParts = updatedStartDateInput.split("/");
+          if (dateParts.length !== 3) {
+            showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
+            return;
+          }
+          const [day, month, year] = dateParts.map(Number);
+          const updatedStartDate = new Date(year, month - 1, day);
+
+          // Ensure start date is in future
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          if (updatedStartDate <= today) {
+            showToast("❌ Start date must be in the future.");
+            return;
+          }
+
+          // Convert to full date-time string (ISO format)
+          const fullDateTimeString = startDate.toISOString();
+
+          const updateJobData = {
+            id: parseInt(jobId),
+            title: updatedTitle,
+            start: updatedStartDate,
+            description: updatedDescription,
+          };
+
+          fileToDataUrl(updatedImage).then((imageUrl) => {
+            updateJobData.image = imageUrl;
+
+            // Send API request
+            updateJob(updateJobData);
+          });
+        });
+    });
+  });
+};
+
+const updateJob = (jobData) => {
+  apiCall("job", "PUT", jobData)
+    .then(() => {
+      showToast("✅ Job updated successfully!");
+      bootstrap.Modal.getInstance(
+        document.getElementById("editJobModal")
+      ).hide();
+      showPage("feed"); // Reload feed
+    })
+    .catch((data) => {
+      console.error("Job Update Error:", data.error);
+      showToast("❌ Failed to update job. Please try again.");
+    });
+};
+
+const handleDeleteJob = () => {};
+
+const formatFollowers = (followersNode, followingUsersArray) => {
+  if (followingUsersArray.length === 0) {
+    followersNode.innerText = "0 followers";
+    followersNode.classList.add("fw-bold");
+  } else {
+    const followersLabel = document.createElement("strong");
+    followersLabel.innerText = `${followingUsersArray.length} follower${
+      followingUsersArray.length !== 1 ? "s" : ""
+    }: `;
+    followersNode.appendChild(followersLabel);
+
+    // Container for followers' links
+    const followersList = document.createElement("span");
+
+    // Fetch and display each follower's name
+    Promise.all(followingUsersArray.map(getName)).then((userNames) => {
+      userNames.forEach((userName, index) => {
+        const userLink = document.createElement("a");
+        userLink.href = "#";
+        userLink.innerText = userName;
+        userLink.classList.add("user-link");
+        userLink.setAttribute("user-id", followingUsersArray[index]);
+
+        followersList.appendChild(userLink);
+
+        if (index < userNames.length - 2) {
+          followersList.append(document.createTextNode(", "));
+        } else if (index === userNames.length - 2) {
+          followersList.append(document.createTextNode(", and "));
+        }
+      });
+    });
+
+    followersNode.appendChild(followersList);
+  }
+};
+
+const getName = (userId) =>
+  apiCall(`user?userId=${userId}`, "GET", {}).then((data) => data.name);
+
 const showPage = (pageName) => {
   const pages = document.querySelectorAll(".page");
   for (const page of pages) {
     page.classList.add("hide");
   }
   document.getElementById(`page-${pageName}`).classList.remove("hide");
+  if (pageName !== "login" && pageName != "register") {
+    const myProfileContainers = document.querySelectorAll(
+      ".my-profile-container"
+    );
+    myProfileContainers.forEach((container) => {
+      container.setAttribute("user-id", loggedInUserId);
+      container
+        .querySelector(".profile-text")
+        .setAttribute("user-id", loggedInUserId);
+      container.querySelector("i").setAttribute("user-id", loggedInUserId);
+    });
+  }
   if (pageName === "feed") {
     jobIndex = 0;
     loadFeed(jobIndex);
@@ -177,11 +617,6 @@ const formatLikes = (likes, newJobItem) => {
   // Convert usernames into anchor tags
   // console.log(jobId);
   let container = newJobItem.querySelector("#job-user-likes");
-
-  // Join the usernames with commas and "and"
-  if (likes.length === 0) {
-    container.innerText = "No likes yet";
-  }
 
   let strongText = document.createElement("strong");
   strongText.innerText = "Liked by: ";
@@ -254,74 +689,151 @@ const loadFeed = (currjobIndex) => {
     console.log("jobdata", data);
     pageButtonRender(currjobIndex);
     const jobList = document.getElementById("feed-content");
-    const jobItem = document.getElementById("job-item-template");
 
-    for (const job of data) {
-      // Create job item
-      let newJobItem = jobItem.cloneNode(true);
-
-      // get name of creatorId using GET request
-      let creatorName = "";
-      apiCall(`user?userId=${job.creatorId}`, "GET", {}).then((data) => {
+    const jobPromises = data.map((job) => {
+      return apiCall(`user?userId=${job.creatorId}`, "GET", {}).then((data) => {
         // Get name
-        creatorName = data.name;
+        const creatorName = data.name;
 
-        // format date of createdAt
-        const postingDate = getJobDate(job.createdAt);
-
-        // format starting date
-        const startingDate = new Date(Date.parse(job.start)).toLocaleDateString(
-          "en-AU"
-        );
-
-        // format like and comments
-
-        const numLikes = job.likes.length;
-
-        formatLikes(job.likes, newJobItem);
-
-        const numLikesOutput = `${numLikes} Like${numLikes !== 1 ? "s" : ""}`;
-        const numComments = job.comments.length;
-
-        formatComments(job.comments, newJobItem);
-
-        // const commentsOutput = `${userComments.join("\n")}`;
-
-        // Update job item content
-        newJobItem.querySelector("#job-id").innerText = job.id;
-        newJobItem.querySelector("#job-title").innerText = job.title;
-        newJobItem.querySelector("#job-posting-date").innerText = postingDate;
-        newJobItem.querySelector("#job-creator").innerText = creatorName;
-        newJobItem
-          .querySelector("#job-creator")
-          .setAttribute("user-id", job.creatorId);
-        newJobItem.querySelector("#job-start-date").innerText = startingDate;
-        newJobItem.querySelector("#job-description").innerText =
-          job.description;
-        newJobItem.querySelector("#job-num-likes").innerText = numLikesOutput;
-        newJobItem.querySelector("#job-num-comments").innerText =
-          numComments.toString();
-
-        // newJobItem.setAttribute("id", job.id);
-        newJobItem.id = job.id;
-
-        const jobImage = newJobItem.querySelector("#job-image");
-        jobImage.setAttribute("src", job.image);
-        jobImage.setAttribute("alt", `${creatorName} logo`);
-
-        // Remove id attribute to prevent duplicates
-        // newJobItem.removeAttribute("id");
-
-        // Make new job item visible
-        newJobItem.style.display = "block";
-
+        let newJobItem = createJob(job, creatorName);
         jobList.appendChild(newJobItem);
         addUserLinkEventListeners();
       });
+    });
+
+    // Wait for all API calls to complete
+    Promise.all(jobPromises).then(() => {
+      // This will now run only after all jobs are loaded
+      profileEventListeners();
+      watchBtnListener();
+      createJobListener();
+      // handleUpdateJob();
+      // handleDeleteJob();
+    });
+  });
+};
+
+const createJobListener = () => {
+  document.getElementById("btn-create-job").addEventListener("click", () => {
+    // Create Modal to create job
+    const jobModal = new bootstrap.Modal(document.getElementById("modal-job"));
+    jobModal.show();
+
+    updateCreateJobListener();
+  });
+};
+
+const updateCreateJobListener = () => {
+  document.getElementById("btn-job-submit").addEventListener("click", () => {
+    const title = document.getElementById("cj-title").value;
+    const startDateInput = document.getElementById("cj-start-date").value;
+    const description = document.getElementById("cj-description").value;
+    const image = document.getElementById("cj-image").files[0];
+
+    // Validate inputs
+    if (!title || !startDateInput || !description) {
+      showToast("❌ Please fill in all required fields.");
+      return;
     }
 
-    // document.getElementById("feed-content").innerText = string;
+    // Convert DD/MM/YYYY to a Date object
+    const dateParts = startDateInput.split("/");
+    if (dateParts.length !== 3) {
+      showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
+      return;
+    }
+    const [day, month, year] = dateParts.map(Number);
+    const startDate = new Date(year, month - 1, day);
+
+    // Ensure start date is in future
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (startDate <= today) {
+      showToast("❌ Start date must be in the future.");
+      return;
+    }
+
+    // Convert to full date-time string (ISO format)
+    const fullDateTimeString = startDate.toISOString();
+
+    // Put data in json object
+    const jobData = {
+      title: title,
+      start: fullDateTimeString,
+      description: description,
+    };
+
+    fileToDataUrl(image).then((imageUrl) => {
+      jobData.image = imageUrl;
+
+      // Send job data to API
+      postJob(jobData);
+    });
   });
+};
+
+const postJob = (jobData) => {
+  apiCall("job", "POST", jobData)
+    .then(() => {
+      showToast("✅ Job posted successfully!");
+
+      // Reset form
+      document.getElementById("form-job").reset();
+      bootstrap.Modal.getInstance(document.getElementById("modal-job")).hide();
+
+      // Load feed again
+      showPage("feed");
+    })
+    .catch((error) => {
+      console.error("Job Posting Error:", error);
+      showToast("❌ Failed to post job. Please try again.");
+    });
+};
+
+const watchBtnListener = () => {
+  document.getElementById("btn-feed-watch").addEventListener("click", () => {
+    const watchModal = new bootstrap.Modal(
+      document.getElementById("modal-watch-user")
+    );
+    watchModal.show();
+
+    updateWatchUserListener();
+  });
+};
+
+const showToast = (message) => {
+  const toastElement = document.getElementById("liveToast");
+  const toastBody = toastElement.querySelector(".toast-body");
+  toastBody.innerText = message;
+
+  const toast = new bootstrap.Toast(toastElement);
+  toast.show();
+};
+
+const getEmail = (userId) =>
+  apiCall(`user?userId=${userId}`, "GET", {}).then((data) => data.email);
+
+const updateWatchUserListener = () => {
+  document
+    .getElementById("btn-watch-user-submit")
+    .addEventListener("click", () => {
+      const watchUserEmail = document.getElementById(
+        "input-watch-user-email"
+      ).value;
+
+      apiCall("user/watch", "PUT", {
+        email: watchUserEmail,
+        turnon: true,
+      })
+        .then(() => {
+          showToast("✅ Successfully added user to watch list!");
+          showPage("feed");
+        })
+        .catch((data) => {
+          console.log("Watch User Error:", data.error);
+          showToast("❌ Failed to watch user. Please try again.");
+        });
+    });
 };
 
 const getJobDate = (createdAt) => {

@@ -18,3 +18,32 @@ main {
 #job-item-template {
   display: none;
 }
+
+#page-feed {
+  position: relative;
+}
+
+.my-profile-container {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 200px;
+  padding: 10px;
+  gap: 10px;
+}
+
+.profile-text {
+  font-size: 18px;
+}
+
+.bi-person-circle {
+  font-size: 40px;
+}
+
+.img-thumbnail {
+  width: 10%;
+  height: 10%;
+}
