@@ -549,6 +549,76 @@ const loadFeed = (currjobIndex) => {
   });
 };
 
+const createJobListener = () => {
+  document
+    .getElementById("btn-create-job")
+    .addEventListener("click", handleCreateJobClick);
+};
+
+const handleCreateJobClick = () => {
+  // Create Modal to create job
+  const jobModalElement = document.getElementById("modal-job").cloneNode(true);
+  const jobModal = new bootstrap.Modal(jobModalElement);
+  jobModal.show();
+
+  updateCreateJobListener(jobModalElement);
+};
+
+const updateCreateJobListener = (jobModalElement) => {
+  jobModalElement
+    .querySelector("#btn-job-submit")
+    .addEventListener("click", () => {
+      const title = jobModalElement.querySelector("#cj-title").value;
+      const startDateInput =
+        jobModalElement.querySelector("#cj-start-date").value;
+      const description =
+        jobModalElement.querySelector("#cj-description").value;
+      const image = jobModalElement.querySelector("#cj-image").files[0];
+
+      // Validate inputs
+      if (!title || !startDateInput || !description) {
+        showToast("❌ Please fill in all required fields.");
+        return;
+      }
+
+      // Convert DD/MM/YYYY to a Date object
+      const dateParts = startDateInput.split("/");
+      if (dateParts.length !== 3) {
+        showToast("❌ Invalid date format. Please use DD/MM/YYYY.");
+        return;
+      }
+      const [day, month, year] = dateParts.map(Number);
+      const startDate = new Date(year, month - 1, day);
+
+      // Ensure start date is in future
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (startDate <= today) {
+        showToast("❌ Start date must be in the future.");
+        return;
+      }
+
+      // Convert to full date-time string (ISO format)
+      const fullDateTimeString = startDate.toISOString();
+
+      // Put data in json object
+      const jobData = {
+        title: title,
+        start: fullDateTimeString,
+        description: description,
+      };
+
+      if (!image) {
+        showToast("❌ No image attached. Please try again.");
+      } else {
+        fileToDataUrl(image).then((imageUrl) => {
+          jobData.image = imageUrl;
+          postJob(jobData);
+        });
+      }
+    });
+};
+
 const postJob = (jobData) => {
   apiCall("job", "POST", jobData)
     .then(() => {
