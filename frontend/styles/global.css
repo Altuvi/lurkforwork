@@ -106,3 +106,10 @@ main {
   object-fit: cover;
   border: 2px solid #ddd;
 }
+
+#job-image {
+  width: 15%;
+  height: 15%;
+  object-fit: cover;
+  display: block;
+}

@@ -207,10 +207,12 @@
       href="#"
       class="list-group-item list-group-item-action hide"
     >
-      <div class="d-flex w-100 justify-content-between">
-        <h5 id="job-title">Job Title</h5>
-        <img id="job-image" class="img-thumbnail" src="" alt="" />
-        <span><b>Posting Date:</b> <span id="job-posting-date"></span></span>
+      <div class="row w-100">
+        <h5 id="job-title" class="col">Job Title</h5>
+        <img id="job-image" class="img-thumbnail col-6" src="" alt="" />
+        <span id="posting-date-container" class="col text-end"
+          ><b>Posting Date:</b> <span id="job-posting-date"></span
+        ></span>
       </div>
 
       <span class="fw-bold">Created By: </span>
@@ -221,7 +223,8 @@
       <p class="fw-bold mb-1">Job Description:</p>
       <small id="job-description" class="d-block mb-1">Job Desciption</small>
       <button id="btn-like" type="button" class="btn btn-primary">
-        <i class="bi bi-hand-thumbs-up"></i> Like
+        <i id="icon-thumbs-up" class="bi bi-hand-thumbs-up hide"></i
+        ><i id="icon-thumbs-down" class="bi bi-hand-thumbs-down hide"></i>
       </button>
       <div class="d-flex w-100 justify-content-start column-gap-5">
         <small id="job-num-likes">Likes</small>
