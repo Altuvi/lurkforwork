@@ -1,7 +1,180 @@
 /* base styles, feel free to edit */
-html, body {
+html,
+body {
+  margin: 2%;
+  padding: 0;
+  height: 100%;
+  font-family: Arial;
+}
+
+main {
+  margin: 10px;
+}
+
+.hide {
+  display: none;
+}
+
+#job-item-template {
+  display: none;
+}
+
+#page-feed,
+#page-profile {
+  position: relative;
+}
+
+.my-profile-container {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 200px;
+  padding: 10px;
+  gap: 10px;
+}
+
+.profile-text {
+  font-size: 18px;
+}
+
+.bi-person-circle {
+  font-size: 40px;
+}
+
+.img-thumbnail {
+  width: 10%;
+  height: 10%;
+}
+
+#user-bio {
+  margin: 70px 20px 20px 20px;
+  text-align: center;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.list-group-item {
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.modal-content {
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+  background-color: #007bff;
+  color: white;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+#comment-text {
+  border-radius: 8px;
+}
+
+.my-profile-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-evenly;
+  background: #007bff;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 10px;
+}
+
+.my-profile-container:hover {
+  background: #0056b3;
+  text-decoration: none;
+  transform: scale(1.05);
+}
+
+#profile-user-image {
+  width: 10%;
+  height: 10%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ddd;
+}
+
+#job-image {
+  width: 30%;
+  height: 30%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 800px) {
+  #job-item-template {
+    padding: 1rem;
+    border: 1px solid #ccc;
+  }
+
+  #job-title {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  #job-image {
+    width: 100%;
+    height: auto;
+  }
+
+  #posting-date-container {
+    text-align: left;
+  }
+
+  #job-description {
+    font-size: 0.9rem;
+  }
+
+  .d-flex {
     margin: 0;
-    padding: 0;
-    height: 100%;
-    font-family: Arial;
+    flex-direction: column;
+  }
+
+  .fw-bold {
+    font-size: 1rem;
+  }
+
+  #btn-like {
+    width: 100%;
+  }
+
+  #job-user-comments {
+    font-size: 0.8rem;
+  }
+
+  .user-link {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  #job-item-template {
+    padding: 1.5rem;
+  }
+
+  #job-title {
+    font-size: 1.5rem;
+  }
+
+  #job-image {
+    width: 50%;
+    margin-bottom: 1rem;
+  }
+
+  .d-flex {
+    flex-direction: row;
+  }
 }
