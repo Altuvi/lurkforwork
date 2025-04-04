@@ -448,7 +448,8 @@ const createJob = (job, creatorName) => {
       "job-actions",
       "d-flex",
       "justify-content-end",
-      "mt-3"
+      "mt-3",
+      "gap-2"
     );
 
     // Create Update button
@@ -459,7 +460,7 @@ const createJob = (job, creatorName) => {
       "btn",
       "btn-warning",
       "btn-sm",
-      "me-2",
+      // "me-2",
       "btn-update"
     );
     updateButton.addEventListener("click", () => handleUpdateJob(job));

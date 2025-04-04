@@ -108,8 +108,73 @@ main {
 }
 
 #job-image {
-  width: 15%;
-  height: 15%;
+  width: 30%;
+  height: 30%;
   object-fit: cover;
   display: block;
+}
+
+@media (max-width: 800px) {
+  #job-item-template {
+    padding: 1rem;
+    border: 1px solid #ccc;
+  }
+
+  #job-title {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  #job-image {
+    width: 100%;
+    height: auto;
+  }
+
+  #posting-date-container {
+    text-align: left;
+  }
+
+  #job-description {
+    font-size: 0.9rem;
+  }
+
+  .d-flex {
+    margin: 0;
+    flex-direction: column;
+  }
+
+  .fw-bold {
+    font-size: 1rem;
+  }
+
+  #btn-like {
+    width: 100%;
+  }
+
+  #job-user-comments {
+    font-size: 0.8rem;
+  }
+
+  .user-link {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  #job-item-template {
+    padding: 1.5rem;
+  }
+
+  #job-title {
+    font-size: 1.5rem;
+  }
+
+  #job-image {
+    width: 50%;
+    margin-bottom: 1rem;
+  }
+
+  .d-flex {
+    flex-direction: row;
+  }
 }

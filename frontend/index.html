@@ -185,10 +185,6 @@
         <button class="btn btn-secondary" id="btn-back-to-feed">
           Back to Feed
         </button>
-        <a class="my-profile-container user-link" href="#">
-          <span class="profile-text user-link">My Profile</span>
-          <i class="bi bi-person-circle user-link"></i>
-        </a>
 
         <div id="user-bio">
           <img id="profile-user-image" src="" alt="Profile Picture" />
@@ -207,9 +203,14 @@
       href="#"
       class="list-group-item list-group-item-action hide"
     >
-      <div class="row w-100">
+      <div id="job-item-header" class="row w-100">
         <h5 id="job-title" class="col">Job Title</h5>
-        <img id="job-image" class="img-thumbnail col-6" src="" alt="" />
+        <img
+          id="job-image"
+          class="img-fluid img-thumbnail col-6"
+          src=""
+          alt=""
+        />
         <span id="posting-date-container" class="col text-end"
           ><b>Posting Date:</b> <span id="job-posting-date"></span
         ></span>
