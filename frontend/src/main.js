@@ -2,11 +2,15 @@ import { BACKEND_PORT } from "./config.js";
 // A helper you may want to use when uploading new images to the server.
 import { fileToDataUrl } from "./helpers.js";
 
+// Save token and logged in user id in local storage
 let token = localStorage.getItem("lurkforwork_token");
-let jobIndex = 0;
-const popupModal = new bootstrap.Modal(document.getElementById("popup"));
 let loggedInUserId = localStorage.getItem("lurkforwork_userId");
+// Save job index of getting job from API
+let jobIndex = 0;
+// Popup modal for register and login pages
+const popupModal = new bootstrap.Modal(document.getElementById("popup"));
 
+// General api call function
 function apiCall(path, method, data) {
   return new Promise((resolve, reject) => {
     fetch(`http://localhost:5005/${path}`, {
@@ -28,6 +32,7 @@ function apiCall(path, method, data) {
   });
 }
 
+// Event listener when user registers
 document.getElementById("btn-register").addEventListener("click", () => {
   const email = document.getElementById("register-email").value;
   const name = document.getElementById("register-name").value;
@@ -36,6 +41,17 @@ document.getElementById("btn-register").addEventListener("click", () => {
     "register-password-confirm"
   ).value;
 
+  // Check if any fields are empty
+  if (!email || !name || !password || !passwordConfirm) {
+    // Show input error popup
+    document.getElementById("popupLabel").innerText = "Register Error";
+    document.querySelector(".modal-body").innerText =
+      "Please fill in all fields";
+    popupModal.show();
+    return;
+  }
+
+  // Check if input passwords don't match
   if (password !== passwordConfirm) {
     // Show password error popup
     document.getElementById("popupLabel").innerText = "Register Error";
@@ -44,6 +60,7 @@ document.getElementById("btn-register").addEventListener("click", () => {
     return;
   }
 
+  // Call API to register account
   apiCall("auth/register", "POST", {
     email: email,
     name: name,
@@ -66,9 +83,19 @@ document.getElementById("btn-register").addEventListener("click", () => {
   );
 });
 
+// Event listener when user logs in
 document.getElementById("btn-login").addEventListener("click", () => {
   const email = document.getElementById("login-email").value;
   const password = document.getElementById("login-password").value;
+
+  if (!email || !password) {
+    // Show input error popup
+    document.getElementById("popupLabel").innerText = "Login Error";
+    document.querySelector(".modal-body").innerText =
+      "Please fill in all fields";
+    popupModal.show();
+    return;
+  }
 
   apiCall("auth/login", "POST", {
     email: email,
@@ -91,9 +118,11 @@ document.getElementById("btn-login").addEventListener("click", () => {
   );
 });
 
+// Event listeners when user logs out
 Array.from(document.getElementsByClassName("logout")).forEach(
   (logoutButton) => {
     logoutButton.addEventListener("click", () => {
+      // Clear token and user id from local storage
       localStorage.removeItem("lurkforwork_token");
       localStorage.removeItem("lurkforwork_userId");
       token = "";
@@ -104,6 +133,7 @@ Array.from(document.getElementsByClassName("logout")).forEach(
   }
 );
 
+// Call API when user likes job then refreshes the page
 const handleLikeJob = (job, isLiked) => {
   const turnOn = !isLiked;
 
@@ -126,16 +156,7 @@ const handleLikeJob = (job, isLiked) => {
   );
 };
 
-// // Like button for feed page
-// document.getElementById("feed-content").addEventListener("click", (e) => {
-//   likeJobButton(e);
-// });
-
-// // Like button for profile page
-// document.getElementById("page-profile").addEventListener("click", (e) => {
-//   likeJobButton(e);
-// });
-
+// Event listener when user goes to previous/next page of jobs in feed screen
 document.getElementById("pagination").addEventListener("click", (e) => {
   e.preventDefault();
 
@@ -154,6 +175,7 @@ document.getElementById("pagination").addEventListener("click", (e) => {
   }
 });
 
+// Call API to fetch data of a user's profile and correctly display the profile screen
 const updateProfile = (userId) => {
   apiCall(`user?userId=${userId}`, "GET", {}).then((data) => {
     const userBio = document.getElementById("user-bio");
@@ -234,10 +256,12 @@ const updateProfile = (userId) => {
   });
 };
 
+// Button for user to go back to feed screen
 document.getElementById("btn-back-to-feed").addEventListener("click", () => {
   showPage("feed");
 });
 
+// Event listeners for all user links displayed in feed and profile screens
 const profileEventListeners = () => {
   document.body.addEventListener("click", (e) => {
     if (e.target.classList.contains("user-link")) {
@@ -245,37 +269,44 @@ const profileEventListeners = () => {
       const userId = e.target.getAttribute("user-id");
       console.log(userId);
 
-      // Add here
+      // Function to update and display profile based on name user clicked on
       updateProfile(userId);
     }
   });
 };
 
+// Event listener when user watches/unwatches another user after clicking on their profile
 const watchUserListener = (email) => {
   const watchButton = document.getElementById("btn-watch-user");
   let turnOn = true;
   watchButton.addEventListener("click", () => {
     if (watchButton.innerText === "Watch") {
       watchButton.innerText = "Unwatch";
-      sendWatchUpdate(email, turnOn);
+      sendWatchUpdate(email, turnOn, watchButton);
     } else {
       watchButton.innerText = "Watch";
       turnOn = false;
-      sendWatchUpdate(email, turnOn);
+      sendWatchUpdate(email, turnOn, watchButton);
     }
   });
 };
 
-const sendWatchUpdate = (email, turnOn) => {
+// Call watch API and dynamically update the feed screen
+const sendWatchUpdate = (email, turnOn, watchButton) => {
   apiCall("user/watch", "PUT", { email: email, turnon: turnOn })
     .then(() => {
-      console.log("Watch/Unwatched successfully");
+      if (watchButton.innerText === "Unwatch") {
+        showToast("✅ Watched successfully!");
+      } else {
+        showToast("✅ Unwatched successfully!");
+      }
     })
     .catch((data) => {
       console.log("Failed watch: ", data.error);
     });
 };
 
+// Opens modal to edit profile when user clicks edit profile button on profile screen
 const openEditProfileModal = (currName, currEmail) => {
   //  Create modal
   let ePModalElement = document
@@ -283,13 +314,17 @@ const openEditProfileModal = (currName, currEmail) => {
     .cloneNode(true);
   let ePModal = new bootstrap.Modal(ePModalElement);
 
+  // Pre-fill exisiting profile details
   ePModalElement.querySelector("#edit-name").value = currName;
   ePModalElement.querySelector("#edit-email").value = currEmail;
 
   ePModal.show();
+
+  // Event listener when user submits updated details on the modal
   updateProfileListenser(currEmail, ePModalElement);
 };
 
+// Event listener when user submits updated details on the modal
 const updateProfileListenser = (currEmail, ePModalElement) => {
   ePModalElement
     .querySelector("#btn-save-changes")
@@ -307,9 +342,11 @@ const updateProfileListenser = (currEmail, ePModalElement) => {
       formData["name"] = name;
 
       // Only add to json if email is changed
-      if (email !== currEmail) formData["email"] = email;
+      if (email !== currEmail && email) formData["email"] = email;
       // Only send if changed
       if (password) formData["password"] = password;
+
+      // If user adds image
       if (image) {
         fileToDataUrl(image).then((dataUrl) => {
           formData["image"] = dataUrl;
@@ -328,6 +365,7 @@ const updateProfileListenser = (currEmail, ePModalElement) => {
     });
 };
 
+// Calls API to update user details
 const sendUserUpdate = (formData) => {
   return apiCall("user", "PUT", formData)
     .then(() => {
@@ -347,6 +385,7 @@ const sendUserUpdate = (formData) => {
     });
 };
 
+// Clear existing jobs when feed dynamically updates
 const clearJobs = () => {
   const jobList = document.getElementById("user-jobs");
   while (jobList.firstChild) {
@@ -354,12 +393,12 @@ const clearJobs = () => {
   }
 };
 
+// Loading jobs on feed and profile screens
 const loadJobs = (userInfo) => {
   clearJobs();
 
   const userJobs = userInfo.jobs;
   const jobContainer = document.getElementById("user-jobs");
-  const jobItem = document.getElementById("job-item-template");
 
   userJobs.forEach((job) => {
     let newJobItem = createJob(job, userInfo.name);
@@ -367,6 +406,7 @@ const loadJobs = (userInfo) => {
   });
 };
 
+// Dynamically create jobs to be displayed on feed and profile pages
 const createJob = (job, creatorName) => {
   // Create job item
   const jobItem = document.getElementById("job-item-template");
@@ -381,7 +421,6 @@ const createJob = (job, creatorName) => {
   );
 
   // format like and comments
-
   const numLikes = job.likes.length;
   const numComments = job.comments.length;
 
@@ -416,7 +455,7 @@ const createJob = (job, creatorName) => {
   const thumbsUpElement = likeBtnElement.querySelector("#icon-thumbs-up");
   const thumbsDownElement = likeBtnElement.querySelector("#icon-thumbs-down");
 
-  // Check if loggedInUser in job.likes
+  // Check if loggedInUser already liked the job and display like button accordingly
   const isLiked = job.likes.some(
     (like) => like.userId === parseInt(loggedInUserId)
   );
@@ -485,7 +524,9 @@ const createJob = (job, creatorName) => {
   return newJobItem;
 };
 
+// Function when user adds a comment to a job
 const handleAddComment = (job) => {
+  // Create modal for user to input their comment
   const commentModalElement = document
     .getElementById("modal-comment")
     .cloneNode(true);
@@ -500,16 +541,19 @@ const handleAddComment = (job) => {
   );
 };
 
+// Function for posting comments
 const postComment = (job, commentModalElement) => {
   const commentText = commentModalElement
     .querySelector("#comment-text")
     .value.trim();
 
+  // Comment cannot be empty
   if (!commentText) {
     showToast("❌ Comment cannot be empty.");
     return;
   }
 
+  // Call post comment API and dynamically refresh page
   apiCall("job/comment", "POST", { id: job.id, comment: commentText })
     .then(() => {
       showToast("✅ Comment posted successfully!");
@@ -521,13 +565,12 @@ const postComment = (job, commentModalElement) => {
     });
 };
 
+// Function for user to update their jobs
 const handleUpdateJob = (job) => {
+  // Create modal for user to edit selected job
   const updateBtn = document.querySelector(".btn-update");
-
   const jobId = updateBtn.getAttribute("job-id");
-
   const updateJobItem = document.getElementById("modal-job").cloneNode(true);
-
   updateJobItem.querySelector("#job-label").innerText = "Edit Job";
   updateJobItem.querySelector("#btn-job-submit").innerText = "Update Job";
 
@@ -585,6 +628,7 @@ const handleUpdateJob = (job) => {
         description: updatedDescription,
       };
 
+      // If user adds image, convert to data url first
       if (updatedImage) {
         fileToDataUrl(updatedImage).then((imageUrl) => {
           updateJobData.image = imageUrl;
@@ -593,11 +637,13 @@ const handleUpdateJob = (job) => {
           updateJob(updateJobData);
         });
       } else {
+        // Else send API request immediately
         updateJob(updateJobData);
       }
     });
 };
 
+// Call API to update job and refresh page
 const updateJob = (jobData) => {
   apiCall("job", "PUT", jobData)
     .then((data) => {
@@ -611,8 +657,9 @@ const updateJob = (jobData) => {
     });
 };
 
+// Function for users to delete their jobs
 const handleDeleteJob = (job) => {
-  // if (!confirm(`Are you sure you want to delete ${job.title} job?`)) return;
+  // Create modal for user to confirm deleting job
   let deleteModalElement = document.getElementById("popup").cloneNode(true);
   deleteModalElement.querySelector("#popupLabel").innerText = "Delete Job";
   deleteModalElement.querySelector(
@@ -629,6 +676,7 @@ const handleDeleteJob = (job) => {
   const deleteModal = new bootstrap.Modal(deleteModalElement);
   deleteModal.show();
 
+  // Call API to delete job and refresh screen
   deleteModalElement
     .querySelector("#btn-delete-job-modal")
     .addEventListener("click", () => {
@@ -644,6 +692,7 @@ const handleDeleteJob = (job) => {
     });
 };
 
+// Display followers on user's profile
 const formatFollowers = (followersNode, followingUsersArray) => {
   if (followingUsersArray.length === 0) {
     followersNode.innerText = "0 followers";
@@ -681,15 +730,19 @@ const formatFollowers = (followersNode, followingUsersArray) => {
   }
 };
 
+// Auxillary function to get user's names based on user id
 const getName = (userId) =>
   apiCall(`user?userId=${userId}`, "GET", {}).then((data) => data.name);
 
+// Function to show correct screen
 const showPage = (pageName) => {
   const pages = document.querySelectorAll(".page");
   for (const page of pages) {
     page.classList.add("hide");
   }
   document.getElementById(`page-${pageName}`).classList.remove("hide");
+
+  // Display logout button and user's profile link when user is logged in
   if (pageName !== "login" && pageName != "register") {
     const myProfileContainers = document.querySelectorAll(
       ".my-profile-container"
@@ -704,20 +757,14 @@ const showPage = (pageName) => {
     const logoutBtn = document.getElementById("btn-logout");
     logoutBtn.setAttribute("logout-from", pageName);
   }
+
   if (pageName === "feed") {
-    jobIndex = 0;
+    // jobIndex = 0;
     loadFeed(jobIndex);
   }
 };
 
-const showUserProfile = (pageName, userId) => {
-  const pages = document.querySelectorAll(".page");
-  for (const page of pages) {
-    page.classList.add("hide");
-  }
-  document.getElementById(`page-${pageName}`).classList.remove("hide");
-};
-
+// Function to clear feed before loading feed
 const clearFeed = () => {
   const feed = document.getElementById("feed-content");
   while (feed.firstChild) {
@@ -725,9 +772,8 @@ const clearFeed = () => {
   }
 };
 
+// Function to display likes of a job
 const formatLikes = (likes, newJobItem) => {
-  // Convert usernames into anchor tags
-  // console.log(jobId);
   let container = newJobItem.querySelector("#job-user-likes");
 
   let strongText = document.createElement("strong");
@@ -751,9 +797,10 @@ const formatLikes = (likes, newJobItem) => {
   });
 };
 
+// Function to display comments of a job
 const formatComments = (comments, newJobItem) => {
   let commentContainer = newJobItem.querySelector("#job-user-comments");
-  comments.forEach((commentObject, index) => {
+  comments.forEach((commentObject) => {
     let commentDiv = document.createElement("div");
     let commentUser = document.createElement("a");
     commentUser.innerText = commentObject.userName;
@@ -768,6 +815,7 @@ const formatComments = (comments, newJobItem) => {
   });
 };
 
+// Render pagination buttons (i.e. "Previous" and "Next") to be enabled/disabled based on job index
 const pageButtonRender = (currjobIndex) => {
   currjobIndex = parseInt(currjobIndex);
   if (currjobIndex === 0) {
@@ -785,14 +833,16 @@ const pageButtonRender = (currjobIndex) => {
   });
 };
 
+// Function to load user's feed
 const loadFeed = (currjobIndex) => {
   clearFeed();
 
+  // Call API to get job feed
   apiCall(`job/feed?start=${currjobIndex}`, "GET", {}).then((data) => {
-    console.log("jobdata", data);
     pageButtonRender(currjobIndex);
     const jobList = document.getElementById("feed-content");
 
+    // Call API to get job creators' names before creating jobs
     const jobPromises = data.map((job) => {
       return apiCall(`user?userId=${job.creatorId}`, "GET", {}).then((data) => {
         // Get name
@@ -806,13 +856,10 @@ const loadFeed = (currjobIndex) => {
 
     // Wait for all API calls to complete
     Promise.all(jobPromises).then(() => {
-      // This will now run only after all jobs are loaded
+      // Create listeners when user clicks on a user link, watch user button or create job button
       profileEventListeners();
       watchBtnListener();
       createJobListener();
-
-      // handleUpdateJob();
-      // handleDeleteJob();
     });
   });
 };
@@ -832,6 +879,7 @@ const handleCreateJobClick = () => {
   updateCreateJobListener(jobModalElement);
 };
 
+// Function when user clicks create job on modal
 const updateCreateJobListener = (jobModalElement) => {
   jobModalElement
     .querySelector("#btn-job-submit")
@@ -876,6 +924,7 @@ const updateCreateJobListener = (jobModalElement) => {
         description: description,
       };
 
+      // Ensure image is added
       if (!image) {
         showToast("❌ No image attached. Please try again.");
       } else {
@@ -887,6 +936,7 @@ const updateCreateJobListener = (jobModalElement) => {
     });
 };
 
+// Call API to post job
 const postJob = (jobData) => {
   apiCall("job", "POST", jobData)
     .then(() => {
@@ -894,7 +944,6 @@ const postJob = (jobData) => {
 
       // Reset form
       document.getElementById("form-job").reset();
-      // bootstrap.Modal.getInstance(document.getElementById("modal-job")).hide();
 
       // Load feed again
       showPage("feed");
@@ -905,12 +954,14 @@ const postJob = (jobData) => {
     });
 };
 
+// Add event listener when user clicks on watch user button on feed screen
 const watchBtnListener = () => {
   document
     .getElementById("btn-feed-watch")
     .addEventListener("click", handleWatchUserBtnClick);
 };
 
+// Create watch user modal
 const handleWatchUserBtnClick = () => {
   const watchModalElement = document
     .getElementById("modal-watch-user")
@@ -921,6 +972,7 @@ const handleWatchUserBtnClick = () => {
   updateWatchUserListener(watchModalElement);
 };
 
+// Function to show user notifications
 const showToast = (message) => {
   const toastElement = document.getElementById("liveToast");
   const toastBody = toastElement.querySelector(".toast-body");
@@ -930,13 +982,17 @@ const showToast = (message) => {
   toast.show();
 };
 
+// Function to call watch user API when user clicks on watch user on modal
 const updateWatchUserListener = (watchModalElement) => {
+  // Get value of user input
   watchModalElement
     .querySelector("#btn-watch-user-submit")
     .addEventListener("click", () => {
       const watchUserEmail = watchModalElement.querySelector(
         "#input-watch-user-email"
       ).value;
+
+      if (!watchUserEmail) return;
 
       apiCall("user/watch", "PUT", {
         email: watchUserEmail,
