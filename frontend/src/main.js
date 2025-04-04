@@ -993,7 +993,11 @@ const updateWatchUserListener = (watchModalElement) => {
         "#input-watch-user-email"
       ).value;
 
-      if (!watchUserEmail) return; // Ensure email input is not empty
+      // Ensure email input is not empty
+      if (!watchUserEmail) {
+        showToast("❌ Please enter an email address.");
+        return;
+      }
 
       // Call API and refresh feed screen
       apiCall("user/watch", "PUT", {
