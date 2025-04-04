@@ -151,7 +151,11 @@ const handleLikeJob = (job, isLiked) => {
       showPage("feed");
     },
     (data) => {
-      console.log(data.error);
+      if (data.error == "Authorised user is not a watcher of post author") {
+        showToast(
+          "❌ Failed to like job. Please watch job first before liking."
+        );
+      }
     }
   );
 };
