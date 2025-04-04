@@ -168,7 +168,6 @@ document.getElementById("pagination").addEventListener("click", (e) => {
 
   if (target.classList.contains("page-link")) {
     let pageNum = target.innerText;
-    console.log(jobIndex);
     if (pageNum === "Previous") {
       jobIndex -= 5;
       loadFeed(jobIndex);
@@ -271,7 +270,6 @@ const profileEventListeners = () => {
     if (e.target.classList.contains("user-link")) {
       e.preventDefault();
       const userId = e.target.getAttribute("user-id");
-      console.log(userId);
 
       // Function to update and display profile based on name user clicked on
       updateProfile(userId);
@@ -616,7 +614,6 @@ const handleUpdateJob = (job) => {
 
       // Ensure start date is after posting date
       const postingDate = new Date(job.createdAt);
-      console.log(postingDate);
       if (updatedStartDate <= postingDate) {
         showToast("❌ Start date must be after posting date.");
         return;
