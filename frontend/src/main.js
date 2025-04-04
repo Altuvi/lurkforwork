@@ -104,39 +104,37 @@ Array.from(document.getElementsByClassName("logout")).forEach(
   }
 );
 
-const likeJobButton = (e) => {
-  if (e.target.matches("#btn-like")) {
-    e.preventDefault();
-    let target = e.target;
-    const jobElement = target.closest("div");
-    const jobId = jobElement.id;
-    // console.log(jobId);
+const handleLikeJob = (job, isLiked) => {
+  const turnOn = !isLiked;
 
-    // trigger a api request (PUT /job/like)
-    apiCall("job/like", "PUT", {
-      id: jobId,
-      turnon: true,
-    }).then(
-      (data) => {
+  // trigger a api request (PUT /job/like)
+  apiCall("job/like", "PUT", {
+    id: job.id,
+    turnon: turnOn,
+  }).then(
+    () => {
+      if (turnOn === true) {
         showToast("✅ Liked job!");
-        showPage("feed");
-      },
-      (data) => {
-        console.log(data.error);
+      } else {
+        showToast("✅ Unliked job!");
       }
-    );
-  }
+      showPage("feed");
+    },
+    (data) => {
+      console.log(data.error);
+    }
+  );
 };
 
-// Like button for feed page
-document.getElementById("feed-content").addEventListener("click", (e) => {
-  likeJobButton(e);
-});
+// // Like button for feed page
+// document.getElementById("feed-content").addEventListener("click", (e) => {
+//   likeJobButton(e);
+// });
 
-// Like button for profile page
-document.getElementById("page-profile").addEventListener("click", (e) => {
-  likeJobButton(e);
-});
+// // Like button for profile page
+// document.getElementById("page-profile").addEventListener("click", (e) => {
+//   likeJobButton(e);
+// });
 
 document.getElementById("pagination").addEventListener("click", (e) => {
   e.preventDefault();
@@ -412,6 +410,28 @@ const createJob = (job, creatorName) => {
   const jobImage = newJobItem.querySelector("#job-image");
   jobImage.setAttribute("src", job.image);
   jobImage.setAttribute("alt", `${creatorName} logo`);
+
+  // Handle like button display
+  const likeBtnElement = newJobItem.querySelector("#btn-like");
+  const thumbsUpElement = likeBtnElement.querySelector("#icon-thumbs-up");
+  const thumbsDownElement = likeBtnElement.querySelector("#icon-thumbs-down");
+
+  // Check if loggedInUser in job.likes
+  const isLiked = job.likes.some(
+    (like) => like.userId === parseInt(loggedInUserId)
+  );
+  if (isLiked) {
+    likeBtnElement.innerText = "Unlike";
+    thumbsUpElement.classList.add("hide");
+    thumbsDownElement.classList.remove("hide");
+  } else {
+    likeBtnElement.innerText = "Like";
+    thumbsUpElement.classList.remove("hide");
+    thumbsDownElement.classList.add("hide");
+  }
+
+  // Add event listener to like button
+  likeBtnElement.addEventListener("click", () => handleLikeJob(job, isLiked));
 
   // Create add comment button to each job item
   const addCommentBtn = document.createElement("button");
@@ -789,6 +809,7 @@ const loadFeed = (currjobIndex) => {
       profileEventListeners();
       watchBtnListener();
       createJobListener();
+
       // handleUpdateJob();
       // handleDeleteJob();
     });
