@@ -992,8 +992,9 @@ const updateWatchUserListener = (watchModalElement) => {
         "#input-watch-user-email"
       ).value;
 
-      if (!watchUserEmail) return;
+      if (!watchUserEmail) return; // Ensure email input is not empty
 
+      // Call API and refresh feed screen
       apiCall("user/watch", "PUT", {
         email: watchUserEmail,
         turnon: true,
@@ -1009,6 +1010,7 @@ const updateWatchUserListener = (watchModalElement) => {
     });
 };
 
+// Display posting date based on how long ago it was posted
 const getJobDate = (createdAt) => {
   const jobDate = new Date(Date.parse(createdAt));
 
@@ -1018,6 +1020,7 @@ const getJobDate = (createdAt) => {
   // Convert to hours
   const hours = Math.floor(diffMs / (1000 * 60 * 60));
 
+  // Display hours and minutes ago if job was posted less than 24 hours ago
   if (hours < 24) {
     // Convert to minutes
     const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
@@ -1025,7 +1028,7 @@ const getJobDate = (createdAt) => {
       minutes !== 1 ? "s" : ""
     } ago`;
   } else {
-    return jobDate.toLocaleDateString("en-AU");
+    return jobDate.toLocaleDateString("en-AU"); // Display date if job posted >= 24 hours ago
   }
 };
 
@@ -1038,6 +1041,7 @@ for (const atag of document.querySelectorAll("a")) {
   }
 }
 
+// Default screen to show feed if user is logged in, otherwise show register screen
 if (token) {
   showPage("feed");
 } else {
